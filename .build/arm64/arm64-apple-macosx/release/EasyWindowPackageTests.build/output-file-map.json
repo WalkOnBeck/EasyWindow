@@ -1,0 +1,13 @@
+{
+  "": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/release/EasyWindowPackageTests.build/EasyWindowPackageTests.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/release/EasyWindowPackageTests.build/EasyWindowPackageTests.o",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/release/EasyWindowPackageTests.build/primary.swiftdeps"
+  },
+  "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/release/EasyWindowPackageTests.derived/runner.swift": {
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/release/EasyWindowPackageTests.build/runner.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/release/EasyWindowPackageTests.build/runner~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/release/EasyWindowPackageTests.build/runner.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/release/EasyWindowPackageTests.build/runner.dia"
+  }
+}

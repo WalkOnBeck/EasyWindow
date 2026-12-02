@@ -1,0 +1,371 @@
+{
+  "builtTestProducts" : [
+
+  ],
+  "copyCommands" : {
+
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.EasyWindow-arm64-apple-macosx-release.module" : {
+      "executable" : "/Library/Developer/CommandLineTools/usr/bin/swiftc",
+      "fileList" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/sources",
+      "importPath" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AXWindowService.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AppModel.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/EasyWindowApp.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ExtensionContracts.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/LayoutEngine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/SettingsStore.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ShortcutService.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Views.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/sources"
+        }
+      ],
+      "isLibrary" : false,
+      "moduleName" : "EasyWindow",
+      "moduleOutputPath" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/Modules/EasyWindow.swiftmodule",
+      "objects" : [
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/AXWindowService.swift.o",
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/AppModel.swift.o",
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/EasyWindowApp.swift.o",
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/ExtensionContracts.swift.o",
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/LayoutEngine.swift.o",
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/Models.swift.o",
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/SettingsStore.swift.o",
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/ShortcutService.swift.o",
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/Views.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx15.0",
+        "-whole-module-optimization",
+        "-num-threads",
+        "15",
+        "-serialize-diagnostics",
+        "-O",
+        "-j15",
+        "-DSWIFT_PACKAGE",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/ModuleCache",
+        "-parseable-output",
+        "-Xfrontend",
+        "-entry-point-function-name",
+        "-Xfrontend",
+        "EasyWindow_main",
+        "-swift-version",
+        "5",
+        "-I",
+        "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+        "-L",
+        "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+        "-plugin-path",
+        "/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "easywindow"
+      ],
+      "outputFileMapPath" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/AXWindowService.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/AppModel.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/EasyWindowApp.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/ExtensionContracts.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/LayoutEngine.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/Models.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/SettingsStore.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/ShortcutService.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/Views.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/Modules/EasyWindow.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : false,
+      "sources" : [
+        "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AXWindowService.swift",
+        "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AppModel.swift",
+        "/Users/baker/projects/EasyWindow/Sources/EasyWindow/EasyWindowApp.swift",
+        "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ExtensionContracts.swift",
+        "/Users/baker/projects/EasyWindow/Sources/EasyWindow/LayoutEngine.swift",
+        "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Models.swift",
+        "/Users/baker/projects/EasyWindow/Sources/EasyWindow/SettingsStore.swift",
+        "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ShortcutService.swift",
+        "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Views.swift"
+      ],
+      "tempsPath" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build",
+      "wholeModuleOptimization" : true
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "EasyWindow" : [
+      "/Library/Developer/CommandLineTools/usr/bin/swiftc",
+      "-module-name",
+      "EasyWindow",
+      "-package-name",
+      "easywindow",
+      "-c",
+      "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AXWindowService.swift",
+      "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AppModel.swift",
+      "/Users/baker/projects/EasyWindow/Sources/EasyWindow/EasyWindowApp.swift",
+      "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ExtensionContracts.swift",
+      "/Users/baker/projects/EasyWindow/Sources/EasyWindow/LayoutEngine.swift",
+      "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Models.swift",
+      "/Users/baker/projects/EasyWindow/Sources/EasyWindow/SettingsStore.swift",
+      "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ShortcutService.swift",
+      "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Views.swift",
+      "-I",
+      "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/Modules",
+      "-target",
+      "arm64-apple-macosx15.0",
+      "-whole-module-optimization",
+      "-num-threads",
+      "15",
+      "-serialize-diagnostics",
+      "-O",
+      "-j15",
+      "-DSWIFT_PACKAGE",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/ModuleCache",
+      "-parseable-output",
+      "-Xfrontend",
+      "-entry-point-function-name",
+      "-Xfrontend",
+      "EasyWindow_main",
+      "-swift-version",
+      "5",
+      "-I",
+      "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+      "-L",
+      "/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+      "-plugin-path",
+      "/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "easywindow",
+      "-driver-use-frontend-path",
+      "/Library/Developer/CommandLineTools/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "EasyWindow" : [
+
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+
+  },
+  "traitConfiguration" : {
+    "default" : {
+
+    }
+  },
+  "writeCommands" : {
+    "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AXWindowService.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AppModel.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/EasyWindowApp.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ExtensionContracts.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/LayoutEngine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/SettingsStore.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ShortcutService.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Views.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/sources"
+    },
+    "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.product/Objects.LinkFileList" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<link-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/AXWindowService.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/AppModel.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/EasyWindowApp.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/ExtensionContracts.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/LayoutEngine.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/Models.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/SettingsStore.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/ShortcutService.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.build/Views.swift.o"
+        }
+      ],
+      "outputFilePath" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/EasyWindow.product/Objects.LinkFileList"
+    },
+    "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Library/Developer/CommandLineTools/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/Users/baker/projects/EasyWindow/.build/arm64-apple-macosx/release/swift-version--1AB21518FC5DEDBE.txt"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "": {
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/primary.swiftdeps"
+  },
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AXWindowService.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.dia"
+  },
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/AppModel.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AppModel.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AppModel.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AppModel~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AppModel.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/AppModel.dia"
+  },
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/EasyWindowApp.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.dia"
+  },
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ExtensionContracts.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.dia"
+  },
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/LayoutEngine.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.dia"
+  },
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Models.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Models.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Models.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Models~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Models.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Models.dia"
+  },
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/SettingsStore.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.dia"
+  },
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/ShortcutService.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.dia"
+  },
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/Views.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Views.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Views.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Views~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Views.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindow.build/Views.dia"
+  }
+}

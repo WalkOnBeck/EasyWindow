@@ -1,0 +1,3 @@
+module EasyWindowPackageTests {
+    header "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/include/EasyWindowPackageTests-Swift.h"
+}

@@ -1,0 +1,146 @@
+client:
+  name: basic
+  file-system: device-agnostic
+tools: {}
+targets:
+  "EasyWindow-arm64-apple-macosx15.0-debug.exe": ["<EasyWindow-arm64-apple-macosx15.0-debug.exe>"]
+  "EasyWindow-arm64-apple-macosx15.0-debug.module": ["<EasyWindow-arm64-apple-macosx15.0-debug.module>"]
+  "EasyWindowPackageTests-arm64-apple-macosx15.0-debug.module": ["<EasyWindowPackageTests-arm64-apple-macosx15.0-debug.module>"]
+  "EasyWindowPackageTests-arm64-apple-macosx15.0-debug.test": ["<EasyWindowPackageTests-arm64-apple-macosx15.0-debug.test>"]
+  "EasyWindowTests-arm64-apple-macosx15.0-debug.module": ["<EasyWindowTests-arm64-apple-macosx15.0-debug.module>"]
+  "PackageStructure": ["<PackageStructure>"]
+  "main": ["<EasyWindow-arm64-apple-macosx15.0-debug.exe>","<EasyWindow-arm64-apple-macosx15.0-debug.module>"]
+  "test": ["<EasyWindow-arm64-apple-macosx15.0-debug.exe>","<EasyWindow-arm64-apple-macosx15.0-debug.module>","<EasyWindowPackageTests-arm64-apple-macosx15.0-debug.test>","<EasyWindowTests-arm64-apple-macosx15.0-debug.module>"]
+default: "main"
+nodes:
+  "/Users/baker/projects/EasyWindow/Sources/EasyWindow/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+  "/Users/baker/projects/EasyWindow/Tests/EasyWindowTests/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+  "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow":
+    is-mutated: true
+commands:
+  "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow-entitlement.plist":
+    tool: write-auxiliary-file
+    inputs: ["<entitlement-plist>","<com.apple.security.get-task-allow>"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow-entitlement.plist"]
+    description: "Write auxiliary file /Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow-entitlement.plist"
+
+  "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/baker/projects/EasyWindow/Sources/EasyWindow/AXWindowService.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/AppModel.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/EasyWindowApp.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/ExtensionContracts.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/LayoutEngine.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/Models.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/SettingsStore.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/ShortcutService.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/Views.swift"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/sources"]
+    description: "Write auxiliary file /Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/sources"
+
+  "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AppModel.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Models.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Views.swift.o"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.product/Objects.LinkFileList"
+
+  "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.derived/runner.swift"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/sources"]
+    description: "Write auxiliary file /Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/sources"
+
+  "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.derived/runner.swift":
+    tool: test-entry-point-tool
+    inputs: []
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.derived/runner.swift"]
+
+  "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AppModel.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Models.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Views.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/runner.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/LayoutEngineTests.swift.o"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.product/Objects.LinkFileList"
+
+  "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/baker/projects/EasyWindow/Tests/EasyWindowTests/LayoutEngineTests.swift"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/sources"]
+    description: "Write auxiliary file /Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/sources"
+
+  "/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt":
+    tool: write-auxiliary-file
+    inputs: ["<swift-get-version>","/Library/Developer/CommandLineTools/usr/bin/swiftc"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt"]
+    always-out-of-date: "true"
+    description: "Write auxiliary file /Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt"
+
+  "<EasyWindow-arm64-apple-macosx15.0-debug.exe>":
+    tool: phony
+    inputs: ["<EasyWindow-arm64-apple-macosx15.0-debug.exe-CodeSigning>"]
+    outputs: ["<EasyWindow-arm64-apple-macosx15.0-debug.exe>"]
+
+  "<EasyWindow-arm64-apple-macosx15.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AppModel.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Models.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Views.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindow.swiftmodule"]
+    outputs: ["<EasyWindow-arm64-apple-macosx15.0-debug.module>"]
+
+  "<EasyWindowPackageTests-arm64-apple-macosx15.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/runner.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindowPackageTests.swiftmodule"]
+    outputs: ["<EasyWindowPackageTests-arm64-apple-macosx15.0-debug.module>"]
+
+  "<EasyWindowPackageTests-arm64-apple-macosx15.0-debug.test>":
+    tool: phony
+    inputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.xctest/Contents/MacOS/EasyWindowPackageTests"]
+    outputs: ["<EasyWindowPackageTests-arm64-apple-macosx15.0-debug.test>"]
+
+  "<EasyWindowTests-arm64-apple-macosx15.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/LayoutEngineTests.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindowTests.swiftmodule"]
+    outputs: ["<EasyWindowTests-arm64-apple-macosx15.0-debug.module>"]
+
+  "C.EasyWindow-arm64-apple-macosx15.0-debug.exe":
+    tool: shell
+    inputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AppModel.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Models.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Views.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.product/Objects.LinkFileList"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow"]
+    description: "Linking ./.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-L","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug","-o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow","-module-name","EasyWindow","-Xlinker","-no_warn_duplicate_libraries","-emit-executable","-Xlinker","-alias","-Xlinker","_EasyWindow_main","-Xlinker","_main","-Xlinker","-rpath","-Xlinker","@loader_path","@/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.product/Objects.LinkFileList","-Xlinker","-rpath","-Xlinker","/Library/Developer/CommandLineTools/usr/lib/swift-6.2/macosx","-target","arm64-apple-macosx15.0","-framework","AppKit","-framework","ApplicationServices","-framework","Carbon","-framework","CoreGraphics","-framework","ServiceManagement","-Xlinker","-add_ast_path","-Xlinker","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindow.swiftmodule","-I","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-L","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-plugin-path","/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk","-g"]
+
+  "C.EasyWindow-arm64-apple-macosx15.0-debug.exe-entitlements":
+    tool: shell
+    inputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow-entitlement.plist"]
+    outputs: ["<EasyWindow-arm64-apple-macosx15.0-debug.exe-CodeSigning>"]
+    description: "Applying debug entitlements to ./.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow"
+    args: ["codesign","--force","--sign","-","--entitlements","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow-entitlement.plist","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow"]
+
+  "C.EasyWindow-arm64-apple-macosx15.0-debug.module":
+    tool: shell
+    inputs: ["/Users/baker/projects/EasyWindow/Sources/EasyWindow/AXWindowService.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/AppModel.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/EasyWindowApp.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/ExtensionContracts.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/LayoutEngine.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/Models.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/SettingsStore.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/ShortcutService.swift","/Users/baker/projects/EasyWindow/Sources/EasyWindow/Views.swift","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/sources"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AppModel.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Models.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Views.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindow.swiftmodule"]
+    description: "Compiling Swift Module 'EasyWindow' (9 sources)"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-module-name","EasyWindow","-emit-dependencies","-emit-module","-emit-module-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindow.swiftmodule","-output-file-map","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/output-file-map.json","-incremental","-c","@/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/sources","-I","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules","-target","arm64-apple-macosx15.0","-incremental","-enable-batch-mode","-serialize-diagnostics","-index-store-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/index/store","-Onone","-enable-testing","-j15","-DSWIFT_PACKAGE","-DDEBUG","-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE","-module-cache-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/ModuleCache","-parseable-output","-Xfrontend","-entry-point-function-name","-Xfrontend","EasyWindow_main","-swift-version","5","-I","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-L","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-plugin-path","/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk","-g","-Xcc","-isysroot","-Xcc","/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk","-Xcc","-fPIC","-Xcc","-g","-package-name","easywindow"]
+
+  "C.EasyWindowPackageTests-arm64-apple-macosx15.0-debug.module":
+    tool: shell
+    inputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.derived/runner.swift","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindowTests.swiftmodule","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/sources"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/runner.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindowPackageTests.swiftmodule"]
+    description: "Compiling Swift Module 'EasyWindowPackageTests' (1 sources)"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-module-name","EasyWindowPackageTests","-emit-dependencies","-emit-module","-emit-module-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindowPackageTests.swiftmodule","-output-file-map","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/output-file-map.json","-parse-as-library","-incremental","-c","@/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/sources","-I","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules","-target","arm64-apple-macosx15.0","-incremental","-enable-batch-mode","-serialize-diagnostics","-index-store-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/index/store","-Onone","-enable-testing","-Xfrontend","-enable-cross-import-overlays","-j15","-DSWIFT_PACKAGE","-DDEBUG","-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE","-module-cache-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/ModuleCache","-parseable-output","-parse-as-library","-emit-objc-header","-emit-objc-header-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/include/EasyWindowPackageTests-Swift.h","-I","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-L","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-plugin-path","/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk","-g","-Xcc","-isysroot","-Xcc","/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk","-Xcc","-fPIC","-Xcc","-g","-package-name","easywindow"]
+
+  "C.EasyWindowPackageTests-arm64-apple-macosx15.0-debug.test":
+    tool: shell
+    inputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AXWindowService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/AppModel.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/EasyWindowApp.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ExtensionContracts.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/LayoutEngine.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Models.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/SettingsStore.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/ShortcutService.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow.build/Views.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.build/runner.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/LayoutEngineTests.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.product/Objects.LinkFileList"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.xctest/Contents/MacOS/EasyWindowPackageTests"]
+    description: "Linking ./.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.xctest/Contents/MacOS/EasyWindowPackageTests"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-L","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug","-o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.xctest/Contents/MacOS/EasyWindowPackageTests","-module-name","EasyWindowPackageTests","-Xlinker","-no_warn_duplicate_libraries","-Xlinker","-bundle","-Xlinker","-rpath","-Xlinker","@loader_path/../../../","@/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowPackageTests.product/Objects.LinkFileList","-Xlinker","-rpath","-Xlinker","/Library/Developer/CommandLineTools/usr/lib/swift-6.2/macosx","-target","arm64-apple-macosx15.0","-framework","AppKit","-framework","ApplicationServices","-framework","Carbon","-framework","CoreGraphics","-framework","ServiceManagement","-Xlinker","-add_ast_path","-Xlinker","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindow.swiftmodule","-Xlinker","-add_ast_path","-Xlinker","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindowPackageTests.swiftmodule","-Xlinker","-add_ast_path","-Xlinker","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindowTests.swiftmodule","-I","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-L","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-plugin-path","/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk","-g"]
+
+  "C.EasyWindowTests-arm64-apple-macosx15.0-debug.module":
+    tool: shell
+    inputs: ["/Users/baker/projects/EasyWindow/Tests/EasyWindowTests/LayoutEngineTests.swift","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindow","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/sources"]
+    outputs: ["/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/LayoutEngineTests.swift.o","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindowTests.swiftmodule"]
+    description: "Compiling Swift Module 'EasyWindowTests' (1 sources)"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-module-name","EasyWindowTests","-emit-dependencies","-emit-module","-emit-module-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules/EasyWindowTests.swiftmodule","-output-file-map","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/output-file-map.json","-parse-as-library","-incremental","-c","@/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/EasyWindowTests.build/sources","-I","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/Modules","-target","arm64-apple-macosx15.0","-incremental","-enable-batch-mode","-serialize-diagnostics","-index-store-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/index/store","-Onone","-enable-testing","-Xfrontend","-enable-cross-import-overlays","-j15","-DSWIFT_PACKAGE","-DDEBUG","-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE","-module-cache-path","/Users/baker/projects/EasyWindow/.build/arm64-tests/arm64-apple-macosx/debug/ModuleCache","-parseable-output","-parse-as-library","-swift-version","5","-I","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-L","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-plugin-path","/Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk","-g","-Xcc","-isysroot","-Xcc","/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk","-Xcc","-fPIC","-Xcc","-g","-package-name","easywindow"]
+
+  "PackageStructure":
+    tool: package-structure-tool
+    inputs: ["/Users/baker/projects/EasyWindow/Sources/EasyWindow/","/Users/baker/projects/EasyWindow/Tests/EasyWindowTests/","/Users/baker/projects/EasyWindow/Package.swift","/Users/baker/projects/EasyWindow/Package.resolved"]
+    outputs: ["<PackageStructure>"]
+    description: "Planning build"
+    allow-missing-inputs: true
+

@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindowTests.build/primary.swiftdeps"
+  },
+  "/Users/baker/projects/EasyWindow/Tests/EasyWindowTests/LayoutEngineTests.swift": {
+    "dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindowTests.build/LayoutEngineTests.d",
+    "object": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindowTests.build/LayoutEngineTests.swift.o",
+    "swiftmodule": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindowTests.build/LayoutEngineTests~partial.swiftmodule",
+    "swift-dependencies": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindowTests.build/LayoutEngineTests.swiftdeps",
+    "diagnostics": "/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/debug/EasyWindowTests.build/LayoutEngineTests.dia"
+  }
+}

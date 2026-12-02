@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/baker/projects/EasyWindow/.build/arm64/arm64-apple-macosx/release/EasyWindow'
+relocations:     []
+...
