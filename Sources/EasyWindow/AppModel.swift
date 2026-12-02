@@ -1,0 +1,462 @@
+import AppKit
+import ApplicationServices
+import Combine
+import ServiceManagement
+
+@MainActor
+final class AppModel: ObservableObject {
+    private let store = SettingsStore()
+    private let accessibility = AXWindowService()
+    private let layoutEngine = LayoutEngine()
+    private let shortcuts = ShortcutService()
+    private var refreshTask: Task<Void, Never>?
+    private var pointerDownMonitor: Any?
+    private var pointerDraggedMonitor: Any?
+    private var pointerUpMonitor: Any?
+    private var activeWindowDrag: ActiveWindowDrag?
+    private var activeResizeDisplayID: String?
+    private var previewMainRatios: [String: Double] = [:]
+    private var hasStarted = false
+    private var orderedWindowIDs: [String: [WindowIdentity]] = [:]
+
+    @Published private(set) var isPaused: Bool
+    @Published private(set) var hasCompletedOnboarding: Bool
+    @Published private(set) var hasPresentedWelcome = false
+    @Published private(set) var launchAtLogin: Bool
+    @Published private(set) var isAuthorized = false
+    @Published private(set) var windows: [ManagedWindow] = []
+    @Published private(set) var displayIDs: [String] = []
+    @Published private(set) var lastError: String?
+    @Published private(set) var settingsRevision = 0
+    @Published private(set) var shortcutPreferences: ShortcutPreferences
+    @Published var selectedDisplayID: String?
+
+    init() {
+        isPaused = store.settings.isPaused
+        hasCompletedOnboarding = store.settings.hasCompletedOnboarding
+        launchAtLogin = SMAppService.mainApp.status == .enabled
+        shortcutPreferences = store.settings.shortcuts
+    }
+
+    func start() {
+        guard !hasStarted else { return }
+        hasStarted = true
+        isAuthorized = accessibility.isAuthorized
+        accessibility.onChange = { [weak self] in self?.scheduleRefresh() }
+        shortcuts.onAction = { [weak self] action in self?.handle(action) }
+        shortcuts.onRegistrationFailure = { [weak self] _ in
+            self?.lastError = "快捷键已被其他应用占用，可从菜单栏使用对应操作。"
+        }
+        shortcuts.configure(enabled: shortcutPreferences.enabled && hasCompletedOnboarding, modifier: shortcutPreferences.modifier)
+        registerPointerMonitors()
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.scheduleRefresh() }
+        }
+        let workspaceNotifications = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification, NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification] {
+            workspaceNotifications.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.scheduleRefresh() }
+            }
+        }
+        displayIDs = DisplayDescriptor.current().map(\.id)
+        selectedDisplayID = displayIDs.first
+        if isAuthorized { refreshNow() }
+    }
+
+    func requestAccessibilityPermission() {
+        accessibility.requestAuthorizationPrompt()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            self?.isAuthorized = self?.accessibility.isAuthorized ?? false
+            if self?.isAuthorized == true { self?.scheduleRefresh() }
+        }
+    }
+
+    func togglePaused() {
+        isPaused.toggle()
+        store.setPaused(isPaused)
+        settingsRevision += 1
+        if !isPaused { scheduleRefresh() }
+    }
+
+    func startManaging() {
+        guard isAuthorized else {
+            requestAccessibilityPermission()
+            return
+        }
+        hasCompletedOnboarding = true
+        isPaused = false
+        store.completeOnboarding()
+        store.setPaused(false)
+        settingsRevision += 1
+        shortcuts.configure(enabled: shortcutPreferences.enabled, modifier: shortcutPreferences.modifier)
+        scheduleRefresh()
+    }
+
+    func markWelcomePresented() { hasPresentedWelcome = true }
+
+    func setLayout(_ kind: LayoutKind, for displayID: String) {
+        var profile = store.profile(for: displayID)
+        profile.layout = kind
+        store.updateProfile(profile, for: displayID)
+        settingsRevision += 1
+        scheduleRefresh()
+    }
+
+    func setTileLimit(_ count: Int, for displayID: String) {
+        var profile = store.profile(for: displayID)
+        profile.tileLimit = min(maximumTileCount(for: displayID), max(1, count))
+        store.updateProfile(profile, for: displayID)
+        settingsRevision += 1
+        scheduleRefresh()
+    }
+
+    func setMainRatio(_ ratio: MainWindowRatio, for displayID: String) {
+        var profile = store.profile(for: displayID)
+        profile.mainRatio = ratio.rawValue
+        store.updateProfile(profile, for: displayID)
+        settingsRevision += 1
+        scheduleRefresh()
+    }
+
+    func setShortcutsEnabled(_ enabled: Bool) {
+        shortcutPreferences.enabled = enabled
+        saveShortcutPreferences()
+    }
+
+    func setShortcutModifier(_ modifier: GlobalShortcutModifier) {
+        shortcutPreferences.modifier = modifier
+        saveShortcutPreferences()
+    }
+
+    private func saveShortcutPreferences() {
+        store.setShortcuts(shortcutPreferences)
+        settingsRevision += 1
+        shortcuts.configure(enabled: shortcutPreferences.enabled && hasCompletedOnboarding, modifier: shortcutPreferences.modifier)
+        lastError = nil
+    }
+
+    func setMainRatioValue(_ ratio: Double, for displayID: String, persist: Bool = true) {
+        var profile = store.profile(for: displayID)
+        profile.mainRatio = min(0.75, max(0.4, ratio))
+        if persist {
+            store.updateProfile(profile, for: displayID)
+            settingsRevision += 1
+        }
+        scheduleRefresh(delay: .milliseconds(24))
+    }
+
+    func setMainWindowEnabled(_ enabled: Bool, for displayID: String) {
+        var profile = store.profile(for: displayID)
+        profile.mainWindowEnabled = enabled
+        store.updateProfile(profile, for: displayID)
+        settingsRevision += 1
+        scheduleRefresh()
+    }
+
+    func setTilingEnabled(_ enabled: Bool, for bundleIdentifier: String) {
+        var rule = store.settings.appRules[bundleIdentifier] ?? AppRule(bundleIdentifier: bundleIdentifier)
+        rule.tilingEnabled = enabled
+        rule.alwaysFloating = !enabled
+        store.updateAppRule(rule)
+        settingsRevision += 1
+        scheduleRefresh()
+    }
+
+    func isTilingEnabled(for bundleIdentifier: String) -> Bool {
+        _ = settingsRevision
+        let rule = store.settings.appRules[bundleIdentifier]
+        return rule?.tilingEnabled != false && rule?.alwaysFloating != true
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            store.setLaunchAtLogin(enabled)
+            launchAtLogin = enabled
+            settingsRevision += 1
+            lastError = nil
+        } catch {
+            lastError = "无法更新登录启动状态，请在系统设置的登录项中检查 EasyWindow。"
+        }
+    }
+
+    func openAccessibilitySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    func profile(for displayID: String) -> DisplayProfile {
+        _ = settingsRevision
+        var profile = store.profile(for: displayID)
+        if let preview = previewMainRatios[displayID] { profile.mainRatio = preview }
+        return profile
+    }
+
+    func maximumTileCount(for displayID: String) -> Int {
+        guard let display = DisplayDescriptor.current().first(where: { $0.id == displayID }) else { return 4 }
+        let profile = store.profile(for: displayID)
+        return profile.layout == .side && display.workArea.width / max(1, display.workArea.height) >= 2 ? 5 : 4
+    }
+
+    func tiledBundleIdentifiers(for displayID: String) -> [String] {
+        Array(Set(windows.filter { $0.displayID == displayID }.map(\.bundleIdentifier))).sorted()
+    }
+
+    private func registerPointerMonitors() {
+        guard pointerDownMonitor == nil else { return }
+        pointerDownMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
+            let point = NSEvent.mouseLocation
+            Task { @MainActor in self?.beginPointerOperation(at: point) }
+        }
+        pointerDraggedMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDragged) { [weak self] _ in
+            let point = NSEvent.mouseLocation
+            Task { @MainActor in self?.updatePointerOperation(at: point) }
+        }
+        pointerUpMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseUp) { [weak self] _ in
+            let point = NSEvent.mouseLocation
+            Task { @MainActor in self?.finishPointerOperation(at: point) }
+        }
+    }
+
+    private func beginPointerOperation(at point: CGPoint) {
+        guard !isPaused, activeWindowDrag == nil, activeResizeDisplayID == nil else { return }
+        if let displayID = displayNearMainDivider(at: point) {
+            activeResizeDisplayID = displayID
+            previewMainRatios[displayID] = profile(for: displayID).mainRatio
+            return
+        }
+        let hitWindows = windows.filter { $0.frame.contains(point) }.sorted { $0.isFocused && !$1.isFocused }
+        guard let window = hitWindows.first, point.y >= window.frame.maxY - 48 else { return }
+        activeWindowDrag = ActiveWindowDrag(sourceID: window.identity, startPoint: point, initialWindows: windows)
+    }
+
+    private func updatePointerOperation(at point: CGPoint) {
+        if let displayID = activeResizeDisplayID,
+           let display = DisplayDescriptor.current().first(where: { $0.id == displayID }) {
+            let profile = profile(for: displayID)
+            let portrait = usesPortraitMainSplit(profile: profile, area: display.workArea)
+            let value: Double
+            if portrait {
+                value = Double((display.workArea.maxY - point.y) / max(1, display.workArea.height))
+            } else {
+                value = Double((point.x - display.workArea.minX) / max(1, display.workArea.width))
+            }
+            previewMainRatios[displayID] = min(0.75, max(0.4, value))
+            scheduleRefresh(delay: .milliseconds(24))
+            return
+        }
+        guard var drag = activeWindowDrag else { return }
+        if hypot(point.x - drag.startPoint.x, point.y - drag.startPoint.y) > 12 {
+            drag.isMoving = true
+            activeWindowDrag = drag
+        }
+    }
+
+    private func finishPointerOperation(at point: CGPoint) {
+        if let displayID = activeResizeDisplayID {
+            let ratio = previewMainRatios.removeValue(forKey: displayID)
+            activeResizeDisplayID = nil
+            if let ratio { setMainRatioValue(ratio, for: displayID) }
+            return
+        }
+
+        guard let drag = activeWindowDrag else { return }
+        activeWindowDrag = nil
+        guard drag.isMoving else { return }
+
+        let previousWindows = drag.initialWindows
+        let current = accessibility.scan()
+        windows = current
+        displayIDs = DisplayDescriptor.current().map(\.id)
+        reconcileWindowOrder(with: current)
+        guard let moved = current.first(where: { $0.identity == drag.sourceID }) else {
+            scheduleRefresh()
+            return
+        }
+        let destination = previousWindows
+            .filter {
+                $0.identity != drag.sourceID
+                    && ($0.frame.contains(point)
+                        || $0.frame.contains(CGPoint(x: moved.frame.midX, y: moved.frame.midY)))
+            }
+            .max { $0.frame.intersection(moved.frame).area < $1.frame.intersection(moved.frame).area }
+        if let destination, current.contains(where: { $0.identity == destination.identity }) {
+            var order = orderedWindowIDs[moved.displayID] ?? current.filter { $0.displayID == moved.displayID }.map(\.identity)
+            if let sourceIndex = order.firstIndex(of: moved.identity),
+               let destinationIndex = order.firstIndex(of: destination.identity) {
+                order.swapAt(sourceIndex, destinationIndex)
+                orderedWindowIDs[moved.displayID] = order
+            }
+        }
+        applyLayouts()
+    }
+
+    private func displayNearMainDivider(at point: CGPoint) -> String? {
+        for display in DisplayDescriptor.current() where display.workArea.insetBy(dx: -16, dy: -16).contains(point) {
+            let profile = profile(for: display.id)
+            guard (profile.layout == .side || profile.mainWindowEnabled),
+                  windows.filter({ $0.displayID == display.id }).count > 1 else { continue }
+            let portrait = usesPortraitMainSplit(profile: profile, area: display.workArea)
+            if portrait {
+                let y = display.workArea.maxY - display.workArea.height * profile.mainRatio
+                if abs(point.y - y) <= 10 { return display.id }
+            } else {
+                let x = display.workArea.minX + display.workArea.width * profile.mainRatio
+                if abs(point.x - x) <= 10 { return display.id }
+            }
+        }
+        return nil
+    }
+
+    private func usesPortraitMainSplit(profile: DisplayProfile, area: CGRect) -> Bool {
+        if profile.layout == .rows { return true }
+        if profile.layout == .columns { return false }
+        return area.height > area.width
+    }
+
+    private func handle(_ action: ShortcutAction) {
+        switch action {
+        case .togglePause: togglePaused()
+        case .left: swapFocused(toward: .left)
+        case .right: swapFocused(toward: .right)
+        case .up: swapFocused(toward: .up)
+        case .down: swapFocused(toward: .down)
+        }
+    }
+
+    func perform(_ action: ShortcutAction) { handle(action) }
+
+    private func swapFocused(toward direction: Direction) {
+        guard let focused = windows.first(where: \.isFocused),
+              let neighbor = windows
+                .filter({ $0.displayID == focused.displayID && $0.identity != focused.identity })
+                .compactMap({ window -> (ManagedWindow, CGFloat)? in
+                    let dx = window.frame.midX - focused.frame.midX
+                    let dy = window.frame.midY - focused.frame.midY
+                    let primary = direction.isHorizontal ? dx : dy
+                    guard direction.sign * primary > 0 else { return nil }
+                    let cross = direction.isHorizontal ? abs(dy) : abs(dx)
+                    return (window, abs(primary) + cross * 2)
+                })
+                .min(by: { $0.1 < $1.1 })?.0 else { return }
+
+        var order = orderedWindowIDs[focused.displayID] ?? windows.filter { $0.displayID == focused.displayID }.map(\.identity)
+        guard let first = order.firstIndex(of: focused.identity),
+              let second = order.firstIndex(of: neighbor.identity) else { return }
+        order.swapAt(first, second)
+        orderedWindowIDs[focused.displayID] = order
+        applyLayouts()
+    }
+
+    private func scheduleRefresh(delay: Duration = .milliseconds(180)) {
+        refreshTask?.cancel()
+        refreshTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            self?.refreshNow()
+        }
+    }
+
+    private func refreshNow() {
+        isAuthorized = accessibility.isAuthorized
+        guard isAuthorized else {
+            windows = []
+            return
+        }
+        let current = accessibility.scan()
+        windows = current
+        displayIDs = DisplayDescriptor.current().map(\.id)
+        if selectedDisplayID == nil || !displayIDs.contains(selectedDisplayID!) {
+            selectedDisplayID = displayIDs.first
+        }
+        reconcileWindowOrder(with: current)
+        if hasCompletedOnboarding && !isPaused && activeWindowDrag?.isMoving != true { applyLayouts() }
+    }
+
+    private func reconcileWindowOrder(with current: [ManagedWindow]) {
+        for displayID in displayIDs {
+            let present = current.filter { $0.displayID == displayID }.map(\.identity)
+            var order = (orderedWindowIDs[displayID] ?? []).filter(present.contains)
+            order.append(contentsOf: present.filter { !order.contains($0) })
+            orderedWindowIDs[displayID] = order
+        }
+    }
+
+    private func applyLayouts() {
+        guard hasCompletedOnboarding, !isPaused else { return }
+        let displays = DisplayDescriptor.current()
+        var floatedCount = 0
+        var moveFailed = false
+        for display in displays {
+            let enabled = windows.filter { window in
+                guard window.displayID == display.id else { return false }
+                let rule = store.settings.appRules[window.bundleIdentifier]
+                return rule?.tilingEnabled != false && rule?.alwaysFloating != true
+            }
+            let order = orderedWindowIDs[display.id] ?? []
+            let ordered = enabled.sorted {
+                (order.firstIndex(of: $0.identity) ?? Int.max) < (order.firstIndex(of: $1.identity) ?? Int.max)
+            }
+            let placements = layoutEngine.placements(
+                windows: ordered,
+                profile: profile(for: display.id),
+                workArea: display.workArea
+            )
+            let placedIDs = Set(placements.map(\.identity))
+            NSLog("EW_DIAG LAYOUT_PLAN candidates=%ld placements=%ld", ordered.count, placements.count)
+            floatedCount += ordered.filter { !placedIDs.contains($0.identity) }.count
+            let byIdentity = Dictionary(uniqueKeysWithValues: ordered.map { ($0.identity, $0) })
+            for placement in placements {
+                guard let window = byIdentity[placement.identity], !approximatelyEqual(window.frame, placement.frame) else { continue }
+                if !accessibility.move(window, to: placement.frame) {
+                    moveFailed = true
+                }
+            }
+        }
+        if moveFailed {
+            lastError = "有窗口拒绝调整，已跳过该窗口。"
+        } else if floatedCount > 0 {
+            lastError = "\(floatedCount) 个窗口因最小尺寸或布局容量限制暂时浮动。"
+        } else if lastError?.contains("窗口") == true {
+            lastError = nil
+        }
+    }
+
+    private func approximatelyEqual(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
+        abs(lhs.minX - rhs.minX) < 2 && abs(lhs.minY - rhs.minY) < 2
+            && abs(lhs.width - rhs.width) < 2 && abs(lhs.height - rhs.height) < 2
+    }
+}
+
+private enum Direction: Equatable {
+    case left, right, up, down
+
+    var isHorizontal: Bool { self == .left || self == .right }
+    var sign: CGFloat {
+        switch self {
+        case .left, .down: -1
+        case .right, .up: 1
+        }
+    }
+}
+
+private struct ActiveWindowDrag {
+    let sourceID: WindowIdentity
+    let startPoint: CGPoint
+    let initialWindows: [ManagedWindow]
+    var isMoving = false
+}
+
+private extension CGRect {
+    var area: CGFloat { max(0, width) * max(0, height) }
+}

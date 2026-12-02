@@ -1,0 +1,83 @@
+# EasyWindow for macOS
+
+[English](#english) | [简体中文](#简体中文)
+
+## English
+
+Native macOS 15+ menu bar window manager scaffold, written in Swift and SwiftUI.
+
+## Build and launch
+
+The app targets Apple silicon (arm64) and requires a matching Swift toolchain and macOS SDK:
+
+```sh
+./scripts/build-app.sh
+open .build/EasyWindow.app
+```
+
+If the selected Swift toolchain and default macOS SDK versions differ, set `MACOS_SDK_PATH` to a compatible SDK path when building.
+
+Run the standalone layout checks with `./scripts/check-layout-smoke.sh`. The XCTest suite runs with `swift test` when a full Xcode test SDK is installed.
+
+The script creates an ad hoc signed development bundle. Direct distribution still needs the team's Developer ID signing identity, hardened runtime configuration, and notarization.
+
+## Current implementation
+
+- AX authorization status and onboarding path.
+- AX window discovery and notifications, with standard-window filtering.
+- Deterministic Grid, Columns, Rows, and Side placement per display, including main-window ratios and minimum-size fallback.
+- Current-Space window filtering, display-change recovery, title-bar drag-to-swap, and draggable main split ratio.
+- Local versioned settings, app tiling rules, pause/resume, and launch-at-login setting.
+- Configurable global modifier combinations, shortcut disable, directional swap and pause/resume, with registration-conflict feedback.
+- Protocol boundaries for future license and updater integrations.
+
+The first version deliberately avoids window-content capture. Window titles are read into runtime memory only; persisted settings contain app bundle identifiers and display profiles.
+
+## Known next implementation slices
+
+Drag-to-swap overlays, split-boundary resizing, stack interaction, Focus/No peek/Clean Space, Tab View, and Setup execution remain unimplemented. Stage Manager and Spaces behavior must be validated on supported macOS versions before promising automation beyond the public APIs. Release packaging also needs production signing, hardened runtime configuration, and notarization.
+
+## 简体中文
+
+EasyWindow 是一款面向 macOS 15 及更新版本的原生菜单栏窗口管理工具，使用 Swift 和 SwiftUI 编写。
+
+### 构建与启动
+
+应用目前面向 Apple silicon（arm64），需要匹配的 Swift 工具链和 macOS SDK：
+
+```sh
+./scripts/build-app.sh
+open .build/EasyWindow.app
+```
+
+如果所选 Swift 工具链与默认 macOS SDK 版本不兼容，可设置 `MACOS_SDK_PATH` 指向兼容的 SDK。
+
+运行独立布局检查：
+
+```sh
+./scripts/check-layout-smoke.sh
+```
+
+安装了完整 Xcode 测试 SDK 时，可运行 XCTest 测试套件：
+
+```sh
+swift test
+```
+
+构建脚本会生成使用临时签名的开发版应用包。正式分发仍需配置团队的 Developer ID 签名身份、强化运行时和公证。
+
+### 当前实现
+
+- 辅助功能（AX）授权状态检查和引导流程。
+- AX 窗口发现与通知，并筛选标准窗口。
+- 确定性的 Grid、Columns、Rows 和 Side 布局，支持每台显示器独立配置、主窗口比例及最小尺寸回退。
+- 当前 Space 窗口筛选、显示器变化恢复、通过拖动标题栏交换窗口，以及拖动调整主分区比例。
+- 本地版本化设置、应用平铺规则、暂停/恢复和登录时启动设置。
+- 可配置的全局修饰键组合、快捷键禁用、方向交换、暂停/恢复，以及注册冲突提示。
+- 为后续许可和更新器集成预留的协议边界。
+
+首版刻意不采集窗口内容。窗口标题只在运行时内存中读取；持久化设置仅保存应用 bundle identifier 和显示器配置。
+
+### 后续计划
+
+拖动交换覆盖层、分割边界缩放、堆叠交互、Focus/No peek/Clean Space、Tab View 和 Setup 执行目前尚未实现。在承诺支持更广泛的自动化之前，必须先在受支持的 macOS 版本上验证 Stage Manager 和 Spaces 行为。正式发行还需要生产签名、强化运行时配置和公证。
