@@ -16,6 +16,7 @@ final class AppModel: ObservableObject {
     private var pointerUpMonitor: Any?
     private var activeWindowDrag: ActiveWindowDrag?
     private var activeResizeDisplayID: String?
+    private var pendingCancelledPointerUp = false
     private var previewMainRatios: [String: Double] = [:]
     private var hasStarted = false
     private var orderedWindowIDs: [String: [WindowIdentity]] = [:]
@@ -24,6 +25,9 @@ final class AppModel: ObservableObject {
         onAction: { [weak self] action in self?.performToolbarAction(action) },
         onDrag: { [weak self] phase, point in self?.handleToolbarDrag(phase, at: point) }
     )
+    private lazy var swapHighlight = SwapHighlightController()
+    private var escapeGlobalMonitor: Any?
+    private var escapeLocalMonitor: Any?
 
     @Published private(set) var isPaused: Bool
     @Published private(set) var hasCompletedOnboarding: Bool
@@ -111,6 +115,7 @@ final class AppModel: ObservableObject {
             activeWindowDrag = nil
             activeResizeDisplayID = nil
             previewMainRatios.removeAll()
+            swapHighlight.hide()
         } else {
             scheduleRefresh()
         }
@@ -299,6 +304,21 @@ final class AppModel: ObservableObject {
             let point = NSEvent.mouseLocation
             Task { @MainActor in self?.finishPointerOperation(at: point) }
         }
+        escapeGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard event.keyCode == 53 else { return }
+            Task { @MainActor in self?.cancelPointerOperationIfActive() }
+        }
+        escapeLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            if event.keyCode == 53 {
+                Task { @MainActor in self?.cancelPointerOperationIfActive() }
+            }
+            return event
+        }
+    }
+
+    private func cancelPointerOperationIfActive() {
+        guard activeWindowDrag != nil || activeResizeDisplayID != nil else { return }
+        cancelPointerOperation()
     }
 
     private func beginPointerOperation(at point: CGPoint) {
@@ -323,6 +343,7 @@ final class AppModel: ObservableObject {
     private func updatePointerOperation(at point: CGPoint) {
         if let displayID = activeResizeDisplayID,
            let display = DisplayDescriptor.current().first(where: { $0.id == displayID }) {
+            swapHighlight.hide()
             let profile = profile(for: displayID)
             let portrait = usesPortraitMainSplit(profile: profile, area: display.workArea)
             let value: Double
@@ -348,10 +369,18 @@ final class AppModel: ObservableObject {
            let source = drag.initialWindows.first(where: { $0.identity == drag.sourceID }) {
             _ = accessibility.move(source, to: drag.currentFrame)
         }
+        updateSwapHighlight(for: drag, at: point)
         updateWindowToolbar()
     }
 
     private func finishPointerOperation(at point: CGPoint) {
+        swapHighlight.hide()
+        if activeWindowDrag == nil && pendingCancelledPointerUp {
+            pendingCancelledPointerUp = false
+            scheduleRefresh(delay: .milliseconds(24))
+            return
+        }
+        pendingCancelledPointerUp = false
         if let displayID = activeResizeDisplayID {
             let ratio = previewMainRatios.removeValue(forKey: displayID)
             activeResizeDisplayID = nil
@@ -363,32 +392,58 @@ final class AppModel: ObservableObject {
         activeWindowDrag = nil
         guard drag.isMoving else { return }
 
-        let previousWindows = drag.initialWindows
         let current = accessibility.scan()
         windows = current
         displayIDs = DisplayDescriptor.current().map(\.id)
         reconcileWindowOrder(with: current)
-        guard let moved = current.first(where: { $0.identity == drag.sourceID }) else {
-            scheduleRefresh()
+        guard let moved = current.first(where: { $0.identity == drag.sourceID }),
+              let destination = swapDestination(for: drag, draggedFrame: moved.frame, pointer: point),
+              current.contains(where: { $0.identity == destination.identity }) else {
+            applyLayouts()
+            scheduleRefresh(delay: .milliseconds(60))
             return
         }
-        let destination = previousWindows
-            .filter {
-                $0.identity != drag.sourceID
-                    && ($0.frame.contains(point)
-                        || $0.frame.contains(CGPoint(x: moved.frame.midX, y: moved.frame.midY)))
-            }
-            .max { $0.frame.intersection(moved.frame).area < $1.frame.intersection(moved.frame).area }
-        if let destination, current.contains(where: { $0.identity == destination.identity }) {
-            var order = orderedWindowIDs[moved.displayID] ?? current.filter { $0.displayID == moved.displayID }.map(\.identity)
-            if let sourceIndex = order.firstIndex(of: moved.identity),
-               let destinationIndex = order.firstIndex(of: destination.identity) {
-                order.swapAt(sourceIndex, destinationIndex)
-                orderedWindowIDs[moved.displayID] = order
-            }
+        var order = orderedWindowIDs[destination.displayID] ?? current.filter { $0.displayID == destination.displayID }.map(\.identity)
+        if let sourceIndex = order.firstIndex(of: moved.identity),
+           let destinationIndex = order.firstIndex(of: destination.identity) {
+            order.swapAt(sourceIndex, destinationIndex)
+            orderedWindowIDs[destination.displayID] = order
         }
         applyLayouts()
         scheduleRefresh(delay: .milliseconds(60))
+    }
+
+    private func updateSwapHighlight(for drag: ActiveWindowDrag, at point: CGPoint) {
+        guard drag.isMoving,
+              let destination = swapDestination(for: drag, draggedFrame: drag.currentFrame, pointer: point) else {
+            swapHighlight.hide()
+            return
+        }
+        swapHighlight.show(frame: destination.frame)
+    }
+
+    private func swapDestination(
+        for drag: ActiveWindowDrag,
+        draggedFrame: CGRect,
+        pointer: CGPoint
+    ) -> SwapWindowSnapshot? {
+        guard let source = drag.initialWindows.first(where: { $0.identity == drag.sourceID }) else { return nil }
+        let candidates = drag.initialWindows.map { window in
+            SwapWindowSnapshot(
+                identity: window.identity,
+                displayID: window.displayID,
+                frame: window.frame,
+                isTilingEnabled: isTilingEnabled(for: window.bundleIdentifier)
+                    && !floatingWindowIDs.contains(window.identity)
+            )
+        }
+        return SwapTargetPlanner.destination(
+            sourceID: drag.sourceID,
+            sourceDisplayID: source.displayID,
+            draggedFrame: draggedFrame,
+            pointer: pointer,
+            candidates: candidates
+        )
     }
 
     private func displayNearMainDivider(at point: CGPoint) -> String? {
@@ -493,11 +548,13 @@ final class AppModel: ObservableObject {
     }
 
     private func cancelPointerOperation() {
+        pendingCancelledPointerUp = activeWindowDrag != nil || activeResizeDisplayID != nil
         if let displayID = activeResizeDisplayID {
             previewMainRatios.removeValue(forKey: displayID)
             activeResizeDisplayID = nil
         }
         activeWindowDrag = nil
+        swapHighlight.hide()
         updateWindowToolbar()
         scheduleRefresh(delay: .milliseconds(24))
     }
@@ -588,6 +645,7 @@ final class AppModel: ObservableObject {
             windows = []
             floatingWindowIDs.removeAll()
             windowToolbar.hide()
+            swapHighlight.hide()
             return
         }
         let current = accessibility.scan()
@@ -598,6 +656,7 @@ final class AppModel: ObservableObject {
         }
         reconcileWindowOrder(with: current)
         if hasCompletedOnboarding && !isPaused && activeWindowDrag?.isMoving != true { applyLayouts() }
+        if activeWindowDrag == nil { swapHighlight.hide() }
         updateWindowToolbar()
     }
 
