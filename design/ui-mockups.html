@@ -1,0 +1,498 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyWindow · 界面设计稿</title>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h18"/></symbol>
+<symbol id="i-cols" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
+<symbol id="i-rows" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.3h18M3 14.6h18"/></symbol>
+<symbol id="i-side" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M16 4v16M16 9.3h5M16 14.6h5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l12 7.5-12 7.5z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8l7.5 3v5.6c0 4.6-3.1 7.8-7.5 9.8-4.4-2-7.5-5.2-7.5-9.8V5.8z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M9 20h6M12 17v3"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18h1.5a2 2 0 001.5-3.3 1.8 1.8 0 011.4-3H19a2 2 0 002-2A9 9 0 0012 3z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7.5" r=".8"/><circle cx="15" cy="7.5" r=".8"/></symbol>
+<symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="8" cy="17" r="2" fill="white"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4l11-11-4-4L4 16zM14 6l4 4"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-3-3M20 16H5l3 3"/></symbol>
+<symbol id="i-main" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.1"/><circle cx="15" cy="6" r="1.1"/><circle cx="9" cy="12" r="1.1"/><circle cx="15" cy="12" r="1.1"/><circle cx="9" cy="18" r="1.1"/><circle cx="15" cy="18" r="1.1"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a15 15 0 0119 0M5.5 12.5a10 10 0 0113 0M8.5 16a5.5 5.5 0 017 0"/><circle cx="12" cy="19" r=".8"/></symbol>
+<symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M22 10v4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+<style>
+:root{--accent:#5b5bd6;--accent-soft:#eeedfb;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#929296;--line:rgba(0,0,0,.11);--line2:rgba(0,0,0,.06);--surface:#fff;--stage:#f1f1f6;--sidebar:#f7f7f9;--green:#34a853;--amber:#d99330}
+*{box-sizing:border-box}
+body{margin:0;background:#fbfbfd;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px 90px}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{padding:54px 0 26px;border-bottom:1px solid var(--line2)}
+.hero h1{font-size:30px;font-weight:600;letter-spacing:-.5px;margin:0 0 8px}
+.hero p{color:var(--ink2);margin:0;max-width:680px;font-size:14px}
+.chips{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--ink2)}
+.nav{position:sticky;top:0;z-index:30;background:rgba(251,251,253,.94);border-bottom:1px solid var(--line2);display:flex;gap:2px;padding:9px 0;overflow-x:auto}
+.nav a{white-space:nowrap;color:var(--ink2);text-decoration:none;padding:6px 11px;border-radius:7px;font-size:12px}
+.nav a:hover{background:#e9e9ef;color:var(--ink)}
+.sec{padding-top:50px;scroll-margin-top:60px}
+.sec-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
+.sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600}
+.sec-head h2{font-size:20px;margin:2px 0 4px;font-weight:600;letter-spacing:-.2px}
+.sec-head p{margin:0;color:var(--ink2);font-size:13px}
+.tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tag{font-size:11px;color:var(--ink2);background:#ededf2;border-radius:5px;padding:2px 7px}
+.stage{background:var(--stage);border:1px solid var(--line2);border-radius:16px;padding:34px 28px;display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
+.stage.center{align-items:center}
+.stage.wrapflex{flex-wrap:wrap;gap:26px}
+.cap{color:var(--ink2);font-size:12px;margin:12px 2px 0}
+.window{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 46px rgba(0,0,0,.13),0 2px 8px rgba(0,0,0,.05);overflow:hidden;flex:none}
+.titlebar{height:38px;display:flex;align-items:center;padding:0 13px;border-bottom:1px solid var(--line2);position:relative}
+.traffic{display:flex;gap:8px}
+.traffic i{width:12px;height:12px;border-radius:50%;display:block}
+.traffic i:nth-child(1){background:#ff5f57}.traffic i:nth-child(2){background:#febc2e}.traffic i:nth-child(3){background:#28c840}
+.titlebar .ttl{position:absolute;left:0;right:0;text-align:center;font-size:12px;color:var(--ink2);pointer-events:none}
+.icon{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none}
+.icon.sm{width:26px;height:26px;border-radius:7px}
+.pad{padding:14px 18px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0}
+.row .k{flex:1}
+.row .v{color:var(--ink2);display:flex;align-items:center;gap:6px}
+.sep{height:1px;background:var(--line2);margin:8px 0}
+.muted{color:var(--ink2)}
+.small{font-size:11px;color:var(--ink3)}
+.seg{display:inline-flex;background:#ececf1;border-radius:7px;padding:2px;gap:2px;flex:none}
+.seg button{border:0;background:transparent;color:var(--ink2);font-size:11px;padding:4px 9px;border-radius:5px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.toggle{width:34px;height:20px;border-radius:10px;background:#c9c9ce;position:relative;flex:none;cursor:pointer;transition:.16s}
+.toggle:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 2px rgba(0,0,0,.22);transition:.16s}
+.toggle.on{background:var(--green)}
+.toggle.on:after{left:16px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.stepper button{width:26px;height:26px;border:0;background:#fff;color:var(--ink2);cursor:pointer;font-size:14px;font-family:inherit}
+.stepper button:hover{background:#f2f2f6}
+.stepper span{min-width:24px;text-align:center;font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:hover{background:#f7f7fa}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#4d4dc4}
+.btn.danger{color:#c4342c}
+select,input[type=text]{font-family:inherit;font-size:12px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff;color:var(--ink);outline:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tiles.two{grid-template-columns:repeat(2,1fr)}
+.tile{border:1px solid var(--line);border-radius:9px;padding:10px 5px;text-align:center;cursor:pointer;background:#fff}
+.tile.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.tile svg{width:30px;height:23px;display:block;margin:0 auto 6px;color:var(--ink2)}
+.tile.on svg{color:var(--accent)}
+.tile span{font-size:11px;color:var(--ink2)}
+.tile.on span{color:var(--accent);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;border-radius:999px;padding:3px 9px;background:#e9f7ee;color:#217a3c}
+.pill.amber{background:#fdf3e3;color:#96601c}
+.pill.gray{background:#ededf2;color:var(--ink2)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:#f0f0f4;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink2)}
+.settings{width:730px;max-width:100%;height:508px;display:flex;flex-direction:column}
+.sb{width:196px;flex:none;background:var(--sidebar);border-right:1px solid var(--line2);padding:14px 10px;overflow-y:auto}
+.sb-top{display:flex;gap:9px;align-items:center;padding:2px 8px 16px}
+.sb-top b{font-size:13px;display:block}
+.sb-top small{font-size:11px;color:var(--ink3)}
+.sb-label{font-size:11px;color:var(--ink3);padding:8px 9px 3px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:6px 9px;border-radius:7px;color:var(--ink2);cursor:pointer;font-size:12px}
+.sb-item:hover{background:#eaeaf0}
+.sb-item.on{background:var(--accent);color:#fff}
+.sb-item .ic{width:15px;height:15px}
+.content{flex:1;min-width:0;overflow-y:auto;padding:20px 24px}
+.panel{display:none}
+.panel.on{display:block}
+.panel h3{font-size:15px;margin:0 0 3px;font-weight:600}
+.panel .lead{color:var(--ink2);font-size:12px;margin:0 0 18px}
+.fld{margin-bottom:16px}
+.fld>label{display:block;font-size:12px;font-weight:500;margin-bottom:7px}
+.fld .hint{font-size:11px;color:var(--ink3);margin-top:5px}
+.box{border:1px solid var(--line2);border-radius:10px;padding:4px 12px;background:#fff}
+.box .row:last-child{border-bottom:0}
+.swatch{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.swatch.on{box-shadow:0 0 0 2px var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.menubar-stage{width:100%;max-width:760px}
+.menubar{height:30px;background:#f7f7f9;border:1px solid var(--line2);border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px}
+.mb-l,.mb-r{display:flex;align-items:center;gap:14px}
+.mb-l span{color:var(--ink2)}
+.mb-l span.app{color:var(--ink);font-weight:600}
+.mb-item{display:flex;align-items:center;gap:5px;color:var(--ink);font-weight:500}
+.drop{width:300px;margin-left:auto;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:11px;box-shadow:0 16px 40px rgba(0,0,0,.16);overflow:hidden}
+.drop-head{display:flex;gap:10px;align-items:center;padding:13px 14px 11px}
+.drop-head b{display:block;font-size:13px}
+.drop-body{padding:2px 12px 10px}
+.mi{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:6px;font-size:12px;cursor:default}
+.mi:hover{background:var(--accent);color:#fff}
+.mi .ic{width:15px;height:15px}
+.mi .k{flex:1}
+.mi kbd{font-size:10px}
+.onb{width:470px}
+.onb-step{padding:24px 30px 26px;text-align:center}
+.dots{display:flex;justify-content:center;gap:6px;margin-bottom:20px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#d3d3d9}
+.dots i.on{background:var(--accent);width:16px;border-radius:3px}
+.hv{height:150px;border-radius:10px;background:#e9e9f0;margin:0 auto 20px;padding:8px;display:flex;flex-direction:column;gap:5px;max-width:290px}
+.hv-bar{height:10px;display:flex;gap:4px}
+.hv-bar span{width:5px;height:5px;border-radius:50%;background:#b9b9c4}
+.hv-body{flex:1;display:flex;gap:5px;min-height:0}
+.hv-main{flex:2;background:#fff;border-radius:5px;border:1.5px solid var(--accent)}
+.hv-side{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.hv-side i{flex:1;background:#fff;border-radius:5px;border:1px solid #d6d6df}
+.syscard{text-align:left;border:1px solid var(--line);border-radius:9px;padding:10px 12px;display:flex;gap:10px;align-items:center;margin:14px 0;background:#fbfbfd}
+.onb h3{font-size:18px;margin:0 0 8px;font-weight:600}
+.onb p{color:var(--ink2);margin:0 auto 16px;max-width:350px;font-size:13px}
+.onb .acts{display:flex;gap:9px;justify-content:center;margin-top:16px}
+.desk{width:330px;height:196px;background:#ececf2;border:1px solid var(--line2);border-radius:9px;position:relative;overflow:hidden;padding:8px;display:flex;flex-direction:column;gap:6px}
+.desk-h{height:9px;display:flex;gap:4px}
+.desk-h span{width:5px;height:5px;border-radius:50%;background:#b9b9c4}
+.desk-b{flex:1;display:flex;gap:6px;min-height:0}
+.desk-b i{background:#fff;border:1px solid #d8d8e0;border-radius:4px;display:block}
+.desk-d{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);height:16px;width:150px;background:rgba(255,255,255,.75);border-radius:5px;border:1px solid rgba(0,0,0,.06)}
+.lab{text-align:center;font-size:12px;color:var(--ink2);margin-top:10px}
+.lab b{display:block;color:var(--ink);font-size:13px;font-weight:500}
+.floatbar{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:10px;padding:4px 6px;box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.floatbar button{width:28px;height:26px;display:grid;place-items:center;border:0;background:transparent;border-radius:6px;color:var(--ink2);cursor:pointer}
+.floatbar button:hover{background:#eef0f6;color:var(--accent)}
+.floatbar .ic{width:15px;height:15px}
+.floatbar .div{width:1px;height:16px;background:var(--line);margin:0 3px}
+.swapdemo{position:relative;width:430px;max-width:100%}
+.swapwin{border:1.5px dashed var(--accent);background:rgba(91,91,214,.06);border-radius:8px;height:100%;display:grid;place-items:center;color:var(--accent);font-size:12px}
+.tview{width:640px;max-width:100%;background:rgba(248,248,251,.98);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.16);padding:18px}
+.tv-search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;margin-bottom:16px;color:var(--ink3)}
+.tv-search input{border:0;outline:0;font-family:inherit;font-size:12px;flex:1;background:transparent}
+.tvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tvcard{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:default}
+.tvcard.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tvprev{height:74px;background:#eaeaF1;padding:8px;display:flex;gap:4px}
+.tvprev i{flex:1;background:#fff;border-radius:3px;border:1px solid #d8d8e0}
+.tvprev.main i:first-child{flex:2}
+.tvmeta{display:flex;align-items:center;gap:8px;padding:8px 9px}
+.av{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600;flex:none}
+.tvmeta div{min-width:0;flex:1}
+.tvmeta b{display:block;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvmeta small{display:block;font-size:10px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvfoot{display:flex;gap:14px;justify-content:center;color:var(--ink2);font-size:11px;margin-top:16px}
+.setup{width:700px;max-width:100%;height:500px;display:flex;flex-direction:column}
+.setup-list{width:230px;flex:none;border-right:1px solid var(--line2);background:#fbfbfd;padding:10px}
+.setup-item{padding:10px;border-radius:8px;cursor:pointer;margin-bottom:4px}
+.setup-item.on{background:#e8e8f7}
+.setup-item b{display:block;font-size:12px;font-weight:500}
+.setup-item .sm{font-size:11px;color:var(--ink2);display:flex;justify-content:space-between;margin-top:3px}
+.setup-detail{flex:1;padding:18px 20px;overflow-y:auto}
+.setup-detail h3{margin:0 0 2px;font-size:15px}
+.chips2{display:flex;gap:6px;flex-wrap:wrap}
+.appchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:11px;background:#fff}
+.note{background:#f5f5fa;border-radius:8px;padding:9px 11px;font-size:11px;color:var(--ink2);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+.foot{border-top:1px solid var(--line2);margin-top:60px;padding-top:20px;color:var(--ink3);font-size:12px}
+@media(max-width:760px){.settings,.setup{height:auto;flex-direction:column}.sb{width:100%;border-right:0;border-bottom:1px solid var(--line2)}.setup-list{width:100%;border-right:0}.stage{padding:20px 12px}.onb{width:100%}.tvgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div class="wrap">
+<div class="hero">
+  <h1>EasyWindow · 界面设计稿</h1>
+  <p>基于《自动平铺窗口软件产品需求文档》第 5.1 节界面清单，按 macOS 15 原生视觉语言设计的 6 类界面与布局示意。所有控件可点击体验（分段控件、开关、布局选择、设置分组、导览步骤）。</p>
+  <div class="chips"><span class="chip">macOS 15+ · Apple silicon</span><span class="chip">浅色 / 深色自适应预留</span><span class="chip">6 类核心界面 + 4 种布局</span><span class="chip">v1.0 · 设计稿</span></div>
+</div>
+<div class="nav">
+  <a href="#s0">设计规范</a><a href="#s1">菜单栏面板</a><a href="#s2">首次导览</a><a href="#s3">设置窗口</a><a href="#s4">悬浮工具条</a><a href="#s5">Tab View</a><a href="#s6">Setup 管理</a><a href="#s7">布局示意</a>
+</div>
+
+<div class="sec" id="s0">
+  <div class="sec-head"><div class="sec-num">0</div><div><h2>设计规范</h2><p>原生、克制、可预测。视觉资产原创，不复用参考产品的名称、图标与文案。</p></div></div>
+  <div class="stage"><div style="width:100%;max-width:900px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+    <div class="window" style="box-shadow:none"><div class="pad"><div class="small">主色 / Accent</div><div style="display:flex;gap:8px;margin-top:9px"><div style="width:34px;height:34px;border-radius:9px;background:#5b5bd6"></div><div style="width:34px;height:34px;border-radius:9px;background:#eeedfb"></div><div style="width:34px;height:34px;border-radius:9px;background:#4040b8"></div></div><div class="small" style="margin-top:9px">#5B5BD6 · 交互与选中态</div></div></div>
+    <div class="window" style="box-shadow:none"><div class="pad"><div class="small">层级 / Surface</div><div style="display:flex;gap:8px;margin-top:9px"><div style="width:34px;height:34px;border-radius:9px;background:#fff;border:1px solid var(--line)"></div><div style="width:34px;height:34px;border-radius:9px;background:#f7f7f9;border:1px solid var(--line2)"></div><div style="width:34px;height:34px;border-radius:9px;background:#f1f1f6;border:1px solid var(--line2)"></div></div><div class="small" style="margin-top:9px">面板 / 侧栏 / 舞台</div></div></div>
+    <div class="window" style="box-shadow:none"><div class="pad"><div class="small">状态 / Status</div><div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap"><span class="pill"><i class="dot"></i>运行中</span><span class="pill amber"><i class="dot"></i>已暂停</span><span class="pill gray"><i class="dot"></i>降级</span></div><div class="small" style="margin-top:9px">颜色不是唯一状态线索</div></div></div>
+    <div class="window" style="box-shadow:none"><div class="pad"><div class="small">组件 / Controls</div><div style="display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap"><span class="toggle on"></span><span class="seg"><button class="on">50%</button><button>60%</button></span><span class="btn">按钮</span></div><div class="small" style="margin-top:10px">圆角 7–12px · 描边 0.5–1px</div></div></div>
+  </div></div>
+  <p class="cap">字体：系统 SF Pro / 苹方，正文 13px，辅助 11px；动画短促（≤180ms）并遵循「减少动态效果」；所有模式提供明确退出方式。</p>
+</div>
+
+<div class="sec" id="s1">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>菜单栏面板</h2><p>两步内完成暂停、切布局、打开设置；常驻显示运行状态与当前显示器。</p><div class="tags"><span class="tag">FR-14 · P0</span><span class="tag">FR-13 · P0</span><span class="tag">FR-16</span></div></div></div>
+  <div class="stage"><div class="menubar-stage">
+    <div class="menubar"><div class="mb-l"><span></span><span class="app">EasyWindow</span><span>文件</span><span>编辑</span><span>显示</span><span>窗口</span><span>帮助</span></div><div class="mb-r"><span class="mb-item"><svg class="ic"><use href="#i-grid"/></svg>网格 · 4</span><svg class="ic" style="width:14px;height:14px;color:var(--ink2)"><use href="#i-wifi"/></svg><svg class="ic" style="width:14px;height:14px;color:var(--ink2)"><use href="#i-battery"/></svg><span class="muted">周四 9:41</span></div></div>
+    <div class="drop">
+      <div class="drop-head"><div class="icon sm"><svg class="ic" style="width:16px;height:16px"><use href="#i-grid"/></svg></div><div style="flex:1"><b>EasyWindow</b><div class="small">内屏 · MacBook Pro</div></div><span class="pill"><i class="dot"></i>正在平铺</span></div>
+      <div class="drop-body">
+        <div class="small" style="padding:2px 8px 6px">布局</div>
+        <div class="tiles" style="margin-bottom:12px">
+          <div class="tile on"><svg class="ic"><use href="#i-grid"/></svg><span>Grid</span></div>
+          <div class="tile"><svg class="ic"><use href="#i-cols"/></svg><span>Columns</span></div>
+          <div class="tile"><svg class="ic"><use href="#i-rows"/></svg><span>Rows</span></div>
+          <div class="tile"><svg class="ic"><use href="#i-side"/></svg><span>Side</span></div>
+        </div>
+        <div class="box">
+          <div class="row"><span class="k">显示器</span><span class="v">内屏 <svg class="ic" style="width:12px;height:12px"><use href="#i-chevron"/></svg></span></div>
+          <div class="row"><span class="k">窗口数量</span><span class="stepper"><button>−</button><span>4</span><button>+</button></span></div>
+          <div class="row"><span class="k">主窗口比例</span><span class="seg"><button>50%</button><button class="on">60%</button><button>⅔</button></span></div>
+        </div>
+        <div class="sep"></div>
+        <div class="mi"><svg class="ic"><use href="#i-eye"/></svg><span class="k">平铺此窗口</span><span class="toggle on"></span></div>
+        <div class="sep"></div>
+        <div class="mi"><svg class="ic"><use href="#i-pause"/></svg><span class="k">暂停平铺</span><kbd>⌃⌥T</kbd></div>
+        <div class="mi"><svg class="ic"><use href="#i-stack"/></svg><span class="k">管理 Setups</span><kbd>⌃⌥S</kbd></div>
+        <div class="sep"></div>
+        <div class="mi"><svg class="ic"><use href="#i-gear"/></svg><span class="k">偏好设置…</span><kbd>⌘,</kbd></div>
+        <div class="mi"><svg class="ic"><use href="#i-shield"/></svg><span class="k">许可与状态</span><span class="muted">试用中 · 12 天</span></div>
+        <div class="sep"></div>
+        <div class="mi"><span class="k">退出 EasyWindow</span><kbd>⌘Q</kbd></div>
+      </div>
+    </div>
+  </div></div>
+  <p class="cap">降级状态示例：连接事件服务异常时，顶部状态改为「降级 · 重新连接」，并出现重连入口；不会伪装成成功。</p>
+</div>
+
+<div class="sec" id="s2">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>首次运行导览</h2><p>解释用途 → 辅助功能授权 → 快捷键检查 → 选择布局 → 整理工作区；可跳过、可重看。</p><div class="tags"><span class="tag">FR-15 · P1</span><span class="tag">FR-01 · P0</span><span class="tag">权限说明</span></div></div></div>
+  <div class="stage center"><div class="window onb">
+    <div class="titlebar"><div class="traffic"><i></i><i></i><i></i></div><div class="ttl">EasyWindow 设置</div></div>
+    <div class="onb-step" data-step="0">
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      <div class="hv"><div class="hv-bar"><span></span><span></span><span></span></div><div class="hv-body"><div class="hv-main"></div><div class="hv-side"><i></i><i></i></div></div></div>
+      <h3>打开窗口，自动就位</h3><p>EasyWindow 常驻菜单栏，按你选择的布局整理普通应用窗口；关闭窗口后其余窗口自动补位。</p>
+      <div class="acts"><button class="btn primary" data-next>继续</button><button class="btn" data-go="4">跳过导览</button></div>
+    </div>
+    <div class="onb-step" data-step="1" hidden>
+      <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div style="width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 14px"><svg class="ic" style="width:22px;height:22px"><use href="#i-lock"/></svg></div>
+      <h3>需要辅助功能权限</h3><p>仅用于移动与缩放其他应用窗口。不截图、不读取文档内容、不记录键入。</p>
+      <div class="syscard"><div class="icon sm" style="background:#6e6e73"><svg class="ic"><use href="#i-gear"/></svg></div><div style="flex:1;text-align:left"><b style="font-size:12px">系统设置</b><div class="small">隐私与安全性 → 辅助功能</div></div><span class="pill amber">未授权</span></div>
+      <div class="acts"><button class="btn primary">打开系统设置</button><button class="btn" data-next>我已授权，重试</button></div>
+    </div>
+    <div class="onb-step" data-step="2" hidden>
+      <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+      <div style="width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 14px"><svg class="ic" style="width:22px;height:22px"><use href="#i-keyboard"/></svg></div>
+      <h3>检查快捷键冲突</h3><p>全局快捷键需避开系统与其他应用；冲突的组合不会注册，其他功能照常可用。</p>
+      <div class="box" style="text-align:left;margin:14px 0"><div class="row"><span class="k">⌃⌥ + 方向键</span><span class="pill"><i class="dot"></i>可用</span></div><div class="row"><span class="k">⌃⌥T · 暂停</span><span class="pill"><i class="dot"></i>可用</span></div><div class="row"><span class="k">⌘空格 · 聚焦</span><span class="pill amber">冲突 · 建议改为 ⌃⌥空格</span></div></div>
+      <div class="acts"><button class="btn primary" data-next>继续</button></div>
+    </div>
+    <div class="onb-step" data-step="3" hidden>
+      <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+      <h3 style="margin-top:6px">选择默认布局</h3><p>之后可在菜单栏或设置中随时切换，每台显示器独立保存。</p>
+      <div class="tiles two" style="margin:16px 30px 6px"><div class="tile on"><svg class="ic"><use href="#i-grid"/></svg><span>Grid · 四宫格</span></div><div class="tile"><svg class="ic"><use href="#i-cols"/></svg><span>Columns · 纵向</span></div><div class="tile"><svg class="ic"><use href="#i-rows"/></svg><span>Rows · 横向</span></div><div class="tile"><svg class="ic"><use href="#i-side"/></svg><span>Side · 主窗 + 侧栏</span></div></div>
+      <div class="acts"><button class="btn primary" data-next>继续</button></div>
+    </div>
+    <div class="onb-step" data-step="4" hidden>
+      <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+      <div style="width:44px;height:44px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;margin:0 auto 14px"><svg class="ic" style="width:22px;height:22px"><use href="#i-check"/></svg></div>
+      <h3>准备就绪</h3><p>整理后，当前打开的普通窗口会按选中布局自动入位。你可以随时暂停或恢复。</p>
+      <div class="acts"><button class="btn primary">整理工作区</button><button class="btn" data-go="0">稍后整理</button></div>
+    </div>
+  </div></div>
+  <p class="cap">未授权时保持受限状态，不移动任何窗口；导览可从设置 → 通用 → 「重播导览」再次打开。</p>
+</div>
+
+<div class="sec" id="s3">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>设置窗口</h2><p>通用 / 布局 / 显示器 / 应用规则 / 键盘 / 外观 / 许可与关于，共 7 组；点击左侧分组切换。</p><div class="tags"><span class="tag">FR-14 · P0</span><span class="tag">FR-10 · P0</span><span class="tag">FR-17 · P2</span><span class="tag">FR-18 · P2</span></div></div></div>
+  <div class="stage"><div class="window settings">
+    <div class="titlebar"><div class="traffic"><i></i><i></i><i></i></div><div class="ttl">EasyWindow 设置</div></div>
+    <div style="display:flex;flex:1;min-height:0">
+      <aside class="sb">
+        <div class="sb-top"><div class="icon sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-grid"/></svg></div><div><b>EasyWindow</b><small>设置</small></div></div>
+        <div class="sb-label">工作区</div>
+        <div class="sb-item" data-panel="general"><svg class="ic"><use href="#i-sliders"/></svg>通用</div>
+        <div class="sb-item on" data-panel="layout"><svg class="ic"><use href="#i-grid"/></svg>布局</div>
+        <div class="sb-item" data-panel="display"><svg class="ic"><use href="#i-monitor"/></svg>显示器</div>
+        <div class="sb-item" data-panel="apps"><svg class="ic"><use href="#i-apps"/></svg>应用规则</div>
+        <div class="sb-label">控制</div>
+        <div class="sb-item" data-panel="keyboard"><svg class="ic"><use href="#i-keyboard"/></svg>键盘</div>
+        <div class="sb-item" data-panel="appearance"><svg class="ic"><use href="#i-palette"/></svg>外观</div>
+        <div class="sb-label">其他</div>
+        <div class="sb-item" data-panel="license"><svg class="ic"><use href="#i-shield"/></svg>许可与关于</div>
+      </aside>
+      <div class="content">
+        <div class="panel on" data-id="layout">
+          <h3>布局</h3><p class="lead">当前显示器：内屏 · MacBook Pro（14″）</p>
+          <div class="fld"><label>默认布局</label><div class="tiles"><div class="tile on"><svg class="ic"><use href="#i-grid"/></svg><span>Grid</span></div><div class="tile"><svg class="ic"><use href="#i-cols"/></svg><span>Columns</span></div><div class="tile"><svg class="ic"><use href="#i-rows"/></svg><span>Rows</span></div><div class="tile"><svg class="ic"><use href="#i-side"/></svg><span>Side</span></div></div></div>
+          <div class="fld"><label>主窗口比例</label><div class="seg"><button>50%</button><button class="on">60%</button><button>⅔</button></div><div class="hint">竖屏时 Grid / Side 的主窗口优先位于上方；应用最小尺寸优先于比例。</div></div>
+          <div class="fld"><label>窗口间距 · <span id="gapv">8</span> px</label><input type="range" min="0" max="24" value="8" oninput="document.getElementById('gapv').textContent=this.value"></div>
+          <div class="fld"><label>最大平铺窗口数</label><div class="stepper"><button>−</button><span>4</span><button>+</button></div><div class="hint">超宽屏 Side 布局最多 5 个窗口。</div></div>
+          <div class="box">
+            <div class="row"><span class="k">超额窗口叠放（Stacks）</span><span class="toggle on"></span></div>
+            <div class="row"><span class="k">显示窗口边框高亮</span><span class="toggle on"></span></div>
+            <div class="row"><span class="k">尊重屏幕安全区与 Dock 保留区</span><span class="toggle on"></span></div>
+          </div>
+        </div>
+        <div class="panel" data-id="general">
+          <h3>通用</h3><p class="lead">启动、语言与隐私。</p>
+          <div class="box">
+            <div class="row"><span class="k">登录时启动</span><span class="toggle on"></span></div>
+            <div class="row"><span class="k">语言</span><span class="v">跟随系统 <svg class="ic" style="width:12px;height:12px"><use href="#i-chevron"/></svg></span></div>
+            <div class="row"><span class="k">减少动态效果</span><span class="toggle"></span></div>
+            <div class="row"><span class="k">Stage Manager 开启时自动暂停</span><span class="toggle on"></span></div>
+          </div>
+          <div class="fld" style="margin-top:16px"><label>导览</label><button class="btn">重播首次导览</button></div>
+          <div class="note"><svg class="ic"><use href="#i-lock"/></svg><span>隐私：仅读取窗口位置、大小、所属应用与必要标题（仅总览期间在内存显示）；不截图、不上传窗口活动。</span></div>
+          <div class="fld" style="margin-top:14px"><button class="btn danger">恢复所有设置为默认值…</button></div>
+        </div>
+        <div class="panel" data-id="display">
+          <h3>显示器</h3><p class="lead">每台显示器独立保存；拔除后保留配置，重连自动恢复。</p>
+          <div class="box" style="margin-bottom:12px">
+            <div class="row"><span class="k"><b>内屏</b><div class="small">MacBook Pro · 14″ · 1512×982</div></span><span class="pill"><i class="dot"></i>连接中</span></div>
+            <div class="row"><span class="k">布局</span><span class="v">Grid</span></div>
+            <div class="row"><span class="k">窗口数量 / 主窗比例</span><span class="v">4 · 60%</span></div>
+          </div>
+          <div class="box" style="margin-bottom:12px">
+            <div class="row"><span class="k"><b>外接显示器</b><div class="small">Studio Display · 27″ · 2560×1440 · 超宽屏</div></span><span class="pill"><i class="dot"></i>连接中</span></div>
+            <div class="row"><span class="k">布局</span><span class="v">Side</span></div>
+            <div class="row"><span class="k">窗口数量 / 主窗比例</span><span class="v">5 · ⅔</span></div>
+          </div>
+          <div class="box">
+            <div class="row"><span class="k"><b>竖屏显示器</b><div class="small">已拔除 · 配置保留</div></span><span class="pill gray">已保存</span></div>
+            <div class="row"><span class="k">布局</span><span class="v">Rows · 3</span></div>
+          </div>
+        </div>
+        <div class="panel" data-id="apps">
+          <h3>应用规则</h3><p class="lead">排除单个应用或让窗口始终浮动；对话框、表单、菜单、面板默认不进入平铺。</p>
+          <div class="box" style="margin-bottom:12px">
+            <div class="row"><span class="k">Finder<div class="small">com.apple.finder · 已学习最小尺寸 640×480</div></span><span style="display:flex;gap:10px;align-items:center"><span class="tag">浮动</span><span class="toggle on"></span></span></div>
+            <div class="row"><span class="k">Barnaby<div class="small">已排除 · 新窗口不再自动平铺</div></span><span class="toggle"></span></div>
+            <div class="row"><span class="k">预览<div class="small">最小尺寸学习值：520×380</div></span><span class="toggle on"></span></div>
+          </div>
+          <div style="display:flex;gap:8px"><button class="btn"><svg class="ic"><use href="#i-plus"/></svg>添加应用</button><button class="btn">清除已学习尺寸…</button></div>
+          <div class="note"><svg class="ic"><use href="#i-bolt"/></svg><span>窗口不接受目标尺寸时先调整分割线；仍不满足则居中浮动并记录诊断码，不影响其他窗口。</span></div>
+        </div>
+        <div class="panel" data-id="keyboard">
+          <h3>键盘</h3><p class="lead">所有快捷操作均有菜单入口替代；冲突项保持未注册。</p>
+          <div class="tv-search" style="margin-bottom:12px"><svg class="ic"><use href="#i-search"/></svg><input placeholder="搜索操作或快捷键"></div>
+          <div class="box">
+            <div class="row"><span class="k">向上 / 下 / 左 / 右移动焦点</span><span class="v"><kbd>⌃⌥↑↓←→</kbd></span></div>
+            <div class="row"><span class="k">与相邻窗口交换</span><span class="v"><kbd>⌃⌥⇧↑↓←→</kbd></span></div>
+            <div class="row"><span class="k">切换布局</span><span class="v"><kbd>⌃⌥L</kbd></span></div>
+            <div class="row"><span class="k">主窗口比例</span><span class="v"><kbd>⌃⌥R</kbd></span></div>
+            <div class="row"><span class="k">暂停平铺</span><span class="v"><kbd>⌃⌥T</kbd></span></div>
+            <div class="row"><span class="k">Tab View</span><span class="v"><kbd>⌃⌥Tab</kbd></span></div>
+            <div class="row"><span class="k">焦点模式</span><span class="v"><kbd>⌃⌥F</kbd></span></div>
+            <div class="row"><span class="k">打开 Setup</span><span class="v"><kbd>⌃⌥1…9</kbd></span></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px"><button class="btn"><svg class="ic"><use href="#i-plus"/></svg>添加快捷键</button><button class="btn">检查冲突</button></div>
+        </div>
+        <div class="panel" data-id="appearance">
+          <h3>外观</h3><p class="lead">修改即时预览，重启后保留。</p>
+          <div class="fld"><label>外观</label><div class="seg"><button class="on">浅色</button><button>深色</button><button>跟随系统</button></div></div>
+          <div class="fld"><label>窗口边框 / 高亮</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="swatch on" style="background:#5b5bd6"></span><span class="swatch" style="background:#1d9e75"></span><span class="swatch" style="background:#d85a30"></span><span class="swatch" style="background:#8e8e93"></span><span class="small">边框宽度 2 px</span></div></div>
+          <div class="fld"><label>活动窗口样式</label><div class="seg"><button class="on">高亮边框</button><button>轻微放大</button><button>无</button></div></div>
+          <div class="fld"><label>菜单栏图标</label><div class="seg"><button class="on">彩色</button><button>单色</button></div></div>
+          <div class="box"><div class="row"><span class="k">高对比度焦点环</span><span class="toggle on"></span></div><div class="row"><span class="k">尊重「减少动态效果」</span><span class="toggle on"></span></div></div>
+        </div>
+        <div class="panel" data-id="license">
+          <h3>许可与关于</h3><p class="lead">离线期间核心窗口管理继续工作。</p>
+          <div style="display:flex;gap:14px;align-items:center;padding:6px 0 18px"><div class="icon" style="width:52px;height:52px;border-radius:13px"><svg class="ic" style="width:26px;height:26px"><use href="#i-grid"/></svg></div><div><b style="font-size:15px">EasyWindow</b><div class="small">版本 1.0 (build 1) · macOS 15+ · Apple silicon</div><span class="pill amber" style="margin-top:6px"><i class="dot"></i>试用中 · 剩余 12 天</span></div></div>
+          <div class="box"><div class="row"><span class="k">激活许可</span><button class="btn">输入密钥…</button></div><div class="row"><span class="k">设备授权</span><span class="v">1 台设备</span></div><div class="row"><span class="k">检查更新</span><button class="btn">检查…</button></div></div>
+          <div class="note"><svg class="ic"><use href="#i-shield"/></svg><span>更新须经验签并由用户确认后安装；网络失败时显示可重试状态，不暗示成功。</span></div>
+          <div style="display:flex;gap:8px;margin-top:14px"><button class="btn">隐私说明</button><button class="btn">重播导览</button></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<div class="sec" id="s4">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>窗口悬浮工具条与交换反馈</h2><p>拖动把手、交换、设为主窗、堆叠、排除；拖动时短暂锁定布局，松开后交换或吸附。</p><div class="tags"><span class="tag">FR-05 · P0</span><span class="tag">FR-10 · P0</span><span class="tag">5.2 交互原则</span></div></div></div>
+  <div class="stage"><div style="width:100%;max-width:900px;display:flex;flex-direction:column;align-items:center;gap:22px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div class="floatbar">
+        <button title="拖动交换"><svg class="ic"><use href="#i-hand"/></svg></button><span class="div"></span>
+        <button title="与相邻窗口交换"><svg class="ic"><use href="#i-swap"/></svg></button>
+        <button title="设为主窗口"><svg class="ic"><use href="#i-main"/></svg></button>
+        <button title="切换堆叠成员"><svg class="ic"><use href="#i-stack"/></svg></button><span class="div"></span>
+        <button title="平铺 / 浮动"><svg class="ic"><use href="#i-eye"/></svg></button>
+        <button title="排除此窗口"><svg class="ic" style="transform:rotate(45deg)"><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="small">悬浮于活动窗口标题栏中央 · 跟随窗口移动 · 键盘等价操作见「键盘」设置</div>
+    </div>
+    <div class="swapdemo">
+      <div style="display:flex;gap:8px;height:140px">
+        <div style="flex:1;border:1px solid var(--line);border-radius:9px;background:#fff;display:flex;flex-direction:column;overflow:hidden">
+          <div style="height:26px;background:#f6f6f9;border-bottom:1px solid var(--line2);display:flex;align-items:center;padding:0 8px;gap:5px"><i style="width:6px;height:6px;border-radius:50%;background:#ff5f57"></i><i style="width:6px;height:6px;border-radius:50%;background:#febc2e"></i><i style="width:6px;height:6px;border-radius:50%;background:#28c840"></i><span class="small" style="margin-left:5px">Safari</span></div>
+          <div style="flex:1;display:grid;place-items:center;color:var(--ink3);font-size:12px">拖动开始 → 布局锁定</div>
+        </div>
+        <div style="flex:1;border-radius:9px;overflow:hidden"><div class="swapwin">释放以交换 · 目标格高亮</div></div>
+      </div>
+      <div class="small" style="text-align:center;margin-top:8px">目标格以 2px 虚线边框 + 半透明主色标注；松开后两窗互换，窗口不重建。</div>
+    </div>
+  </div></div>
+</div>
+
+<div class="sec" id="s5">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Tab View 窗口总览</h2><p>展示应用图标与标题，键盘浏览并确认；标题仅在总览打开期间读取，不落盘、不写日志。</p><div class="tags"><span class="tag">FR-09 · P1</span><span class="tag">隐私约束</span></div></div></div>
+  <div class="stage"><div class="tview">
+    <div class="tv-search"><svg class="ic"><use href="#i-search"/></svg><input placeholder="搜索应用或窗口"><kbd>⌃⌥Tab</kbd></div>
+    <div class="tvgrid">
+      <div class="tvcard focus"><div class="tvprev main"><i></i><i></i><i></i></div><div class="tvmeta"><span class="av" style="background:#5b5bd6">X</span><div><b>Xcode</b><small>EasyWindow — Package.swift</small></div><kbd>1</kbd></div></div>
+      <div class="tvcard"><div class="tvprev"><i></i><i></i><i></i></div><div class="tvmeta"><span class="av" style="background:#e8a33d">S</span><div><b>Safari</b><small>文档与参考</small></div><kbd>2</kbd></div></div>
+      <div class="tvcard"><div class="tvprev main"><i></i><i></i><i></i></div><div class="tvmeta"><span class="av" style="background:#1d9e75">T</span><div><b>Terminal</b><small>swift test — zsh</small></div><kbd>3</kbd></div></div>
+      <div class="tvcard"><div class="tvprev"><i></i><i></i><i></i></div><div class="tvmeta"><span class="av" style="background:#d4537e">N</span><div><b>Notes</b><small>设计备忘</small></div><kbd>4</kbd></div></div>
+      <div class="tvcard"><div class="tvprev main"><i></i><i></i><i></i></div><div class="tvmeta"><span class="av" style="background:#378add">F</span><div><b>Finder</b><small>设计稿</small></div><kbd>5</kbd></div></div>
+      <div class="tvcard"><div class="tvprev"><i></i><i></i><i></i></div><div class="tvmeta"><span class="av" style="background:#7f77dd">P</span><div><b>Preview</b><small>ui-mockups.html</small></div><kbd>6</kbd></div></div>
+    </div>
+    <div class="tvfoot"><span>↑ ↓ ← → 浏览</span><span>Enter 选择</span><span>Esc 关闭</span></div>
+  </div></div>
+  <p class="cap">焦点卡片使用 2px 主色边框 + 3px 柔和外圈；关闭后焦点交回所选窗口，标题不写入设置与日志。</p>
+</div>
+
+<div class="sec" id="s6">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Setup 场景管理</h2><p>保存应用组合、目标显示器、布局、窗口数与快捷键；一键恢复，其他应用仅隐藏不退出。</p><div class="tags"><span class="tag">FR-12 · P1</span><span class="tag">Beta 可标注</span></div></div></div>
+  <div class="stage"><div class="window setup">
+    <div class="titlebar"><div class="traffic"><i></i><i></i><i></i></div><div class="ttl">Setups</div></div>
+    <div style="display:flex;flex:1;min-height:0">
+      <div class="setup-list">
+        <div class="setup-item on"><b>编码</b><div class="sm"><span>4 个应用 · Side</span><kbd>⌃⌥1</kbd></div></div>
+        <div class="setup-item"><b>研究</b><div class="sm"><span>3 个应用 · Grid</span><kbd>⌃⌥2</kbd></div></div>
+        <div class="setup-item"><b>写作</b><div class="sm"><span>2 个应用 · Columns</span><kbd>⌃⌥3</kbd></div></div>
+        <button class="btn" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-plus"/></svg>新建场景</button>
+      </div>
+      <div class="setup-detail">
+        <div style="display:flex;align-items:center;gap:8px"><h3>编码</h3><span class="pill amber">Beta</span></div>
+        <p class="lead" style="margin-bottom:14px">重复调用得到一致的应用组合与窗口布局。</p>
+        <div class="fld"><label>场景名称</label><input type="text" value="编码" style="width:100%"></div>
+        <div class="fld"><label>应用集合</label><div class="chips2"><span class="appchip"><span class="av" style="width:18px;height:18px;border-radius:5px;background:#5b5bd6">X</span>Xcode</span><span class="appchip"><span class="av" style="width:18px;height:18px;border-radius:5px;background:#1d9e75">T</span>Terminal</span><span class="appchip"><span class="av" style="width:18px;height:18px;border-radius:5px;background:#e8a33d">S</span>Safari</span><span class="appchip"><button class="btn" style="padding:2px 6px"><svg class="ic" style="width:11px;height:11px"><use href="#i-plus"/></svg></button></span></div><div class="hint">仅保存 bundle id，不保存窗口标题、文档路径或内容。</div></div>
+        <div class="fld"><label>目标显示器与布局</label><div style="display:flex;gap:8px;flex-wrap:wrap"><select><option>内屏 · MacBook Pro</option><option>外接显示器 · 27″</option></select><select><option>Side</option><option>Grid</option><option>Columns</option><option>Rows</option></select><span class="stepper"><button>−</button><span>4</span><button>+</button></span></div></div>
+        <div class="fld"><label>快捷键</label><div style="display:flex;gap:8px;align-items:center"><kbd>⌃⌥1</kbd><button class="btn">录制…</button><button class="btn">清除</button></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary"><svg class="ic"><use href="#i-play"/></svg>启动场景</button><button class="btn"><svg class="ic"><use href="#i-check"/></svg>更新当前窗口</button><button class="btn"><svg class="ic"><use href="#i-pencil"/></svg>重命名</button><button class="btn danger"><svg class="ic"><use href="#i-trash"/></svg>删除</button></div>
+        <div class="note"><svg class="ic"><use href="#i-info"/></svg><span>删除场景不会卸载或退出任何应用；场景外应用仅隐藏，可随时恢复。</span></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<div class="sec" id="s7">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>布局示意</h2><p>Grid / Columns / Rows / Side 的基础排布与扩容策略；相同配置得到稳定结果，尽量减少全局跳动。</p><div class="tags"><span class="tag">FR-01 ~ FR-03 · P0</span><span class="tag">4.2 排布建议</span></div></div></div>
+  <div class="stage wrapflex">
+    <div><div class="desk"><div class="desk-h"><span></span><span></span><span></span></div><div class="desk-b" style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><i></i><i></i><i></i><i></i></div><div class="desk-d"></div></div><div class="lab"><b>Grid · 4</b>近似等面积 · 行优先补位</div></div>
+    <div><div class="desk"><div class="desk-h"><span></span><span></span><span></span></div><div class="desk-b"><i style="flex:1.4"></i><i style="flex:1"></i><i style="flex:1"></i></div><div class="desk-d"></div></div><div class="lab"><b>Columns · 3</b>纵向列分区 · 主列更宽</div></div>
+    <div><div class="desk"><div class="desk-h"><span></span><span></span><span></span></div><div class="desk-b" style="flex-direction:column"><i style="flex:1.4"></i><i style="flex:1"></i><i style="flex:1"></i></div><div class="desk-d"></div></div><div class="lab"><b>Rows · 3</b>横向行分区 · 保留主工作区</div></div>
+    <div><div class="desk"><div class="desk-h"><span></span><span></span><span></span></div><div class="desk-b"><i style="flex:2.1"></i><div style="flex:1;display:flex;flex-direction:column;gap:6px"><i style="flex:1"></i><i style="flex:1"></i><i style="flex:1"></i></div></div><div class="desk-d"></div></div><div class="lab"><b>Side · 4</b>主窗占大区 · 侧栏可至 4 个</div></div>
+  </div>
+  <p class="cap">竖屏时主窗口优先在上方；安全区扣除菜单栏与 Dock；拖动中短时布局锁，松开后再交换；连续事件去抖，避免振荡式反复调整。</p>
+</div>
+
+<div class="foot">EasyWindow UI 设计稿 · 依据产品需求文档 v1.0 第 5.1 节界面清单制作 · 视觉资产原创，未复用参考产品名称、图标、插画或文案。</div>
+</div>
+<script>
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var seg=t.closest('.seg'); if(seg&&t.tagName==='BUTTON'){seg.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});t.classList.add('on');return}
+  if(t.classList.contains('toggle')){t.classList.toggle('on');return}
+  var tile=t.closest('.tile'); if(tile){var g=tile.parentElement;g.querySelectorAll('.tile').forEach(function(x){x.classList.remove('on')});tile.classList.add('on');return}
+  var sb=t.closest('.sb-item'); if(sb){var w=sb.closest('.settings');w.querySelectorAll('.sb-item').forEach(function(x){x.classList.remove('on')});sb.classList.add('on');var id=sb.dataset.panel;w.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.dataset.id===id)});return}
+  var si=t.closest('.setup-item'); if(si){si.parentElement.querySelectorAll('.setup-item').forEach(function(x){x.classList.remove('on')});si.classList.add('on');return}
+  var nx=t.closest('[data-next]'); if(nx){var cur=nx.closest('.onb-step');var next=cur.parentElement.querySelector('[data-step="'+(+cur.dataset.step+1)+'"]');if(next){cur.hidden=true;next.hidden=false}return}
+  var go=t.closest('[data-go]'); if(go){var cur2=go.closest('.onb-step');var dest=cur2.parentElement.querySelector('[data-step="'+go.dataset.go+'"]');if(dest){cur2.hidden=true;dest.hidden=false}}
+});
+</script>
