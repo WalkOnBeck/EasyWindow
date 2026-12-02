@@ -10,6 +10,7 @@ final class AppModel: ObservableObject {
     private let layoutEngine = LayoutEngine()
     private let shortcuts = ShortcutService()
     private var refreshTask: Task<Void, Never>?
+    private var toolbarGeometryTask: Task<Void, Never>?
     private var pointerDownMonitor: Any?
     private var pointerDraggedMonitor: Any?
     private var pointerUpMonitor: Any?
@@ -18,6 +19,11 @@ final class AppModel: ObservableObject {
     private var previewMainRatios: [String: Double] = [:]
     private var hasStarted = false
     private var orderedWindowIDs: [String: [WindowIdentity]] = [:]
+    private var floatingWindowIDs: Set<WindowIdentity> = []
+    private lazy var windowToolbar = WindowToolbarController(
+        onAction: { [weak self] action in self?.performToolbarAction(action) },
+        onDrag: { [weak self] phase, point in self?.handleToolbarDrag(phase, at: point) }
+    )
 
     @Published private(set) var isPaused: Bool
     @Published private(set) var hasCompletedOnboarding: Bool
@@ -52,6 +58,7 @@ final class AppModel: ObservableObject {
         hasStarted = true
         isAuthorized = accessibility.isAuthorized
         accessibility.onChange = { [weak self] in self?.scheduleRefresh() }
+        accessibility.onGeometryChange = { [weak self] in self?.scheduleToolbarGeometryRefresh() }
         shortcuts.onAction = { [weak self] action in self?.handle(action) }
         shortcuts.onRegistrationFailure = { [weak self] _ in
             self?.hasShortcutConflict = true
@@ -74,7 +81,11 @@ final class AppModel: ObservableObject {
         }
         displayIDs = DisplayDescriptor.current().map(\.id)
         selectedDisplayID = displayIDs.first
-        if isAuthorized { refreshNow() }
+        if isAuthorized {
+            refreshNow()
+        } else {
+            windowToolbar.hide()
+        }
     }
 
     func requestAccessibilityPermission() {
@@ -96,7 +107,14 @@ final class AppModel: ObservableObject {
         isPaused.toggle()
         store.setPaused(isPaused)
         settingsRevision += 1
-        if !isPaused { scheduleRefresh() }
+        if isPaused {
+            activeWindowDrag = nil
+            activeResizeDisplayID = nil
+            previewMainRatios.removeAll()
+        } else {
+            scheduleRefresh()
+        }
+        updateWindowToolbar()
     }
 
     func startManaging() {
@@ -291,8 +309,15 @@ final class AppModel: ObservableObject {
             return
         }
         let hitWindows = windows.filter { $0.frame.contains(point) }.sorted { $0.isFocused && !$1.isFocused }
-        guard let window = hitWindows.first, point.y >= window.frame.maxY - 48 else { return }
-        activeWindowDrag = ActiveWindowDrag(sourceID: window.identity, startPoint: point, initialWindows: windows)
+        guard let window = hitWindows.first, window.isMovable, point.y >= window.frame.maxY - 48 else { return }
+        activeWindowDrag = ActiveWindowDrag(
+            sourceID: window.identity,
+            startPoint: point,
+            initialFrame: window.frame,
+            currentFrame: window.frame,
+            initialWindows: windows,
+            movesSourceWithPointer: false
+        )
     }
 
     private func updatePointerOperation(at point: CGPoint) {
@@ -311,10 +336,19 @@ final class AppModel: ObservableObject {
             return
         }
         guard var drag = activeWindowDrag else { return }
-        if hypot(point.x - drag.startPoint.x, point.y - drag.startPoint.y) > 12 {
-            drag.isMoving = true
-            activeWindowDrag = drag
+        let distance = hypot(point.x - drag.startPoint.x, point.y - drag.startPoint.y)
+        guard drag.isMoving || distance > 12 else { return }
+        drag.isMoving = true
+        drag.currentFrame = drag.initialFrame.offsetBy(
+            dx: point.x - drag.startPoint.x,
+            dy: point.y - drag.startPoint.y
+        )
+        activeWindowDrag = drag
+        if drag.movesSourceWithPointer,
+           let source = drag.initialWindows.first(where: { $0.identity == drag.sourceID }) {
+            _ = accessibility.move(source, to: drag.currentFrame)
         }
+        updateWindowToolbar()
     }
 
     private func finishPointerOperation(at point: CGPoint) {
@@ -354,6 +388,7 @@ final class AppModel: ObservableObject {
             }
         }
         applyLayouts()
+        scheduleRefresh(delay: .milliseconds(60))
     }
 
     private func displayNearMainDivider(at point: CGPoint) -> String? {
@@ -391,6 +426,131 @@ final class AppModel: ObservableObject {
 
     func perform(_ action: ShortcutAction) { handle(action) }
 
+    private func handleToolbarDrag(_ phase: WindowToolbarDragPhase, at point: CGPoint) {
+        switch phase {
+        case .began:
+            guard !isPaused, activeWindowDrag == nil, activeResizeDisplayID == nil,
+                  let window = windows.first(where: \.isFocused), window.isMovable else { return }
+            activeWindowDrag = ActiveWindowDrag(
+                sourceID: window.identity,
+                startPoint: point,
+                initialFrame: window.frame,
+                currentFrame: window.frame,
+                initialWindows: windows,
+                movesSourceWithPointer: true
+            )
+        case .changed:
+            updatePointerOperation(at: point)
+        case .ended:
+            finishPointerOperation(at: point)
+        case .cancelled:
+            cancelPointerOperation()
+        }
+    }
+
+    private func performToolbarAction(_ action: WindowToolbarAction) {
+        guard !isPaused, let source = windows.first(where: \.isFocused) else { return }
+        switch action {
+        case .swap:
+            let eligible = windows.filter {
+                $0.displayID == source.displayID
+                    && isTilingEnabled(for: $0.bundleIdentifier)
+                    && !floatingWindowIDs.contains($0.identity)
+            }
+            let order = orderedWindowIDs[source.displayID] ?? windows.filter { $0.displayID == source.displayID }.map(\.identity)
+            var eligibleIDs = Set(eligible.map(\.identity))
+            eligibleIDs.insert(source.identity)
+            guard let updated = WindowOrderPlanner.swappingWithNext(
+                order,
+                source: source.identity,
+                eligible: eligibleIDs
+            ) else { return }
+            floatingWindowIDs.remove(source.identity)
+            orderedWindowIDs[source.displayID] = updated
+        case .makeMain:
+            let order = orderedWindowIDs[source.displayID] ?? windows.filter { $0.displayID == source.displayID }.map(\.identity)
+            guard let updated = WindowOrderPlanner.makingMain(order, source: source.identity) else { return }
+            orderedWindowIDs[source.displayID] = updated
+            floatingWindowIDs.remove(source.identity)
+            var displayProfile = store.profile(for: source.displayID)
+            displayProfile.mainWindowEnabled = true
+            store.updateProfile(displayProfile, for: source.displayID)
+            settingsRevision += 1
+        case .toggleFloating:
+            if floatingWindowIDs.contains(source.identity) {
+                floatingWindowIDs.remove(source.identity)
+            } else if !isTilingEnabled(for: source.bundleIdentifier) {
+                setTilingEnabled(true, for: source.bundleIdentifier)
+            } else {
+                floatingWindowIDs.insert(source.identity)
+            }
+        case .excludeApplication:
+            setTilingEnabled(false, for: source.bundleIdentifier)
+        }
+        applyLayouts()
+        updateWindowToolbar()
+        scheduleRefresh(delay: .milliseconds(60))
+    }
+
+    private func cancelPointerOperation() {
+        if let displayID = activeResizeDisplayID {
+            previewMainRatios.removeValue(forKey: displayID)
+            activeResizeDisplayID = nil
+        }
+        activeWindowDrag = nil
+        updateWindowToolbar()
+        scheduleRefresh(delay: .milliseconds(24))
+    }
+
+    private func updateWindowToolbar() {
+        guard isAuthorized, hasCompletedOnboarding, !isPaused else {
+            windowToolbar.hide()
+            return
+        }
+        let source: ManagedWindow?
+        let sourceFrame: CGRect?
+        if let drag = activeWindowDrag {
+            source = drag.initialWindows.first(where: { $0.identity == drag.sourceID })
+            sourceFrame = drag.currentFrame
+        } else {
+            source = windows.first(where: \.isFocused)
+            sourceFrame = source?.frame
+        }
+        guard let source, let sourceFrame,
+              let toolbarFrame = WindowToolbarGeometry.frame(for: sourceFrame) else {
+            windowToolbar.hide()
+            return
+        }
+        let hasSwapCandidate = windows.contains {
+            $0.identity != source.identity
+                && $0.displayID == source.displayID
+                && isTilingEnabled(for: $0.bundleIdentifier)
+                && !floatingWindowIDs.contains($0.identity)
+        }
+        let isApplicationExcluded = !isTilingEnabled(for: source.bundleIdentifier)
+        windowToolbar.update(WindowToolbarState(
+            frame: toolbarFrame,
+            canDrag: source.isMovable,
+            canSwap: hasSwapCandidate && !isApplicationExcluded,
+            canMakeMain: hasSwapCandidate && !isApplicationExcluded,
+            isFloating: isApplicationExcluded || floatingWindowIDs.contains(source.identity),
+            isApplicationExcluded: isApplicationExcluded
+        ))
+    }
+
+    private func scheduleToolbarGeometryRefresh() {
+        guard activeWindowDrag == nil else { return }
+        toolbarGeometryTask?.cancel()
+        toolbarGeometryTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(32))
+            guard !Task.isCancelled, let self, self.isAuthorized else { return }
+            let current = self.accessibility.scan()
+            self.windows = current
+            self.reconcileWindowOrder(with: current)
+            self.updateWindowToolbar()
+        }
+    }
+
     private func swapFocused(toward direction: Direction) {
         guard let focused = windows.first(where: \.isFocused),
               let neighbor = windows
@@ -426,6 +586,8 @@ final class AppModel: ObservableObject {
         isAuthorized = accessibility.isAuthorized
         guard isAuthorized else {
             windows = []
+            floatingWindowIDs.removeAll()
+            windowToolbar.hide()
             return
         }
         let current = accessibility.scan()
@@ -436,9 +598,12 @@ final class AppModel: ObservableObject {
         }
         reconcileWindowOrder(with: current)
         if hasCompletedOnboarding && !isPaused && activeWindowDrag?.isMoving != true { applyLayouts() }
+        updateWindowToolbar()
     }
 
     private func reconcileWindowOrder(with current: [ManagedWindow]) {
+        let presentIdentities = Set(current.map(\.identity))
+        floatingWindowIDs.formIntersection(presentIdentities)
         for displayID in displayIDs {
             let present = current.filter { $0.displayID == displayID }.map(\.identity)
             var order = (orderedWindowIDs[displayID] ?? []).filter(present.contains)
@@ -457,6 +622,7 @@ final class AppModel: ObservableObject {
                 guard window.displayID == display.id else { return false }
                 let rule = store.settings.appRules[window.bundleIdentifier]
                 return rule?.tilingEnabled != false && rule?.alwaysFloating != true
+                    && !floatingWindowIDs.contains(window.identity)
             }
             let order = orderedWindowIDs[display.id] ?? []
             let ordered = enabled.sorted {
@@ -508,7 +674,10 @@ private enum Direction: Equatable {
 private struct ActiveWindowDrag {
     let sourceID: WindowIdentity
     let startPoint: CGPoint
+    let initialFrame: CGRect
+    var currentFrame: CGRect
     let initialWindows: [ManagedWindow]
+    let movesSourceWithPointer: Bool
     var isMoving = false
 }
 

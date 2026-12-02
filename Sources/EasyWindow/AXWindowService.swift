@@ -5,6 +5,7 @@ import CoreGraphics
 @MainActor
 final class AXWindowService {
     var onChange: (() -> Void)?
+    var onGeometryChange: (() -> Void)?
     private var observers: [pid_t: AXObserver] = [:]
     private var observedWindows: Set<WindowIdentity> = []
 
@@ -130,12 +131,13 @@ final class AXWindowService {
     private func installWindowNotifications(for window: AXUIElement, identity: WindowIdentity, pid: pid_t) {
         guard !observedWindows.contains(identity), let observer = observers[pid] else { return }
         let context = Unmanaged.passUnretained(self).toOpaque()
-        // AX frame writes emit moved/resized notifications during system window transitions.
-        // User drag and divider gestures are handled by AppModel's pointer monitors.
+        // Geometry notifications only reposition overlays; they do not trigger another layout pass.
         let notifications = [
             kAXUIElementDestroyedNotification,
             kAXWindowMiniaturizedNotification,
-            kAXWindowDeminiaturizedNotification
+            kAXWindowDeminiaturizedNotification,
+            kAXWindowMovedNotification,
+            kAXWindowResizedNotification
         ]
         for notification in notifications {
             _ = AXObserverAddNotification(observer, window, notification as CFString, context)
@@ -199,10 +201,17 @@ final class AXWindowService {
     }
 }
 
-private let easyWindowAXObserverCallback: AXObserverCallback = { _, _, _, refcon in
+private let easyWindowAXObserverCallback: AXObserverCallback = { _, _, notification, refcon in
     guard let refcon else { return }
     let service = Unmanaged<AXWindowService>.fromOpaque(refcon).takeUnretainedValue()
-    Task { @MainActor in service.onChange?() }
+    let name = notification as String
+    Task { @MainActor in
+        if name == kAXWindowMovedNotification || name == kAXWindowResizedNotification {
+            service.onGeometryChange?()
+        } else {
+            service.onChange?()
+        }
+    }
 }
 
 private extension CGRect {
