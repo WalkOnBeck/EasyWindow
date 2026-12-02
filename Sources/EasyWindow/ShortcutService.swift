@@ -31,7 +31,7 @@ final class ShortcutService {
         register(keyCode: 17, id: 5, action: .togglePause, modifiers: modifiers)
     }
 
-    fileprivate func dispatch(hotKeyID: UInt32) {
+    func dispatch(hotKeyID: UInt32) {
         let action: ShortcutAction?
         switch hotKeyID {
         case 1: action = .left
@@ -73,7 +73,7 @@ final class ShortcutService {
     }
 }
 
-enum ShortcutAction {
+enum ShortcutAction: Equatable {
     case left, right, up, down, togglePause
 }
 

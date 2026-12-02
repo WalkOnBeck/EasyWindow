@@ -48,7 +48,7 @@ enum GlobalShortcutModifier: String, CaseIterable, Codable, Identifiable {
     }
 }
 
-struct ShortcutPreferences: Codable {
+struct ShortcutPreferences: Codable, Equatable {
     var enabled = true
     var modifier: GlobalShortcutModifier = .controlOption
 }

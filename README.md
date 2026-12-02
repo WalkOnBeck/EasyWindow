@@ -29,13 +29,18 @@ The script creates an ad hoc signed development bundle. Direct distribution stil
 - Current-Space window filtering, display-change recovery, title-bar drag-to-swap, and draggable main split ratio.
 - Local versioned settings, app tiling rules, pause/resume, and launch-at-login setting.
 - Configurable global modifier combinations, shortcut disable, directional swap and pause/resume, with registration-conflict feedback.
+- A design-aligned menu bar panel: real status, layout tiles, per-display window count and main ratio, focused-window tiling toggle, pause/resume, settings and onboarding replay.
+- A seven-section settings window (General, Layout, Displays, App Rules, Keyboard, Appearance, License/About), with unimplemented P1/P2 controls visibly marked instead of presented as active.
+- A five-step onboarding flow covering introduction, Accessibility authorization, shortcut conflicts, default layout, and a replayable finish/skip path.
 - Protocol boundaries for future license and updater integrations.
 
 The first version deliberately avoids window-content capture. Window titles are read into runtime memory only; persisted settings contain app bundle identifiers and display profiles.
 
+Automation coverage includes 29 XCTest cases for layout determinism, bounds, gaps, portrait ratios, minimum-size fallbacks, settings persistence and version fallback, no-title-on-disk behavior, model defaults, and hotkey dispatch mapping. Run them with `swift test`.
+
 ## Known next implementation slices
 
-Drag-to-swap overlays, split-boundary resizing, stack interaction, Focus/No peek/Clean Space, Tab View, and Setup execution remain unimplemented. Stage Manager and Spaces behavior must be validated on supported macOS versions before promising automation beyond the public APIs. Release packaging also needs production signing, hardened runtime configuration, and notarization.
+The floating window toolbar and drag-to-swap highlight overlay, stack interaction, Focus/No peek/Clean Space, Tab View, and Setup execution remain unimplemented. Keyboard-driven swapping and divider dragging work, but do not yet have the full pointer feedback shown in the UI design. Stage Manager and Spaces behavior must be validated on supported macOS versions before promising automation beyond the public APIs. Release packaging also needs production signing, hardened runtime configuration, and notarization.
 
 ## 简体中文
 
@@ -74,10 +79,15 @@ swift test
 - 当前 Space 窗口筛选、显示器变化恢复、通过拖动标题栏交换窗口，以及拖动调整主分区比例。
 - 本地版本化设置、应用平铺规则、暂停/恢复和登录时启动设置。
 - 可配置的全局修饰键组合、快捷键禁用、方向交换、暂停/恢复，以及注册冲突提示。
+- 按 UI 设计稿重构的菜单栏面板：真实状态、布局磁贴、每屏窗口数与主窗比例、当前窗口平铺开关、暂停/恢复、设置与导览重播。
+- 七分组设置窗口（通用、布局、显示器、应用规则、键盘、外观、许可与关于）；未实现的 P1/P2 控件明确标为规划中，不伪装为可用。
+- 五步首次导览：产品介绍、辅助功能授权、快捷键冲突、默认布局、完成/跳过与重播闭环。
 - 为后续许可和更新器集成预留的协议边界。
 
 首版刻意不采集窗口内容。窗口标题只在运行时内存中读取；持久化设置仅保存应用 bundle identifier 和显示器配置。
 
+自动化测试现有 29 个 XCTest 用例，覆盖布局确定性、边界与间距、竖屏主窗比例、最小尺寸回退、设置持久化与版本回退、标题不落盘、模型默认值和快捷键映射；使用 `swift test` 运行。
+
 ### 后续计划
 
-拖动交换覆盖层、分割边界缩放、堆叠交互、Focus/No peek/Clean Space、Tab View 和 Setup 执行目前尚未实现。在承诺支持更广泛的自动化之前，必须先在受支持的 macOS 版本上验证 Stage Manager 和 Spaces 行为。正式发行还需要生产签名、强化运行时配置和公证。
+窗口悬浮工具条、拖动交换高亮覆盖层、堆叠交互、Focus/No peek/Clean Space、Tab View 和 Setup 执行目前尚未实现。键盘交换与分割边界拖动已可用，但尚未具备设计稿中的完整指针反馈。在承诺支持更广泛的自动化之前，必须先在受支持的 macOS 版本上验证 Stage Manager 和 Spaces 行为。正式发行还需要生产签名、强化运行时配置和公证。

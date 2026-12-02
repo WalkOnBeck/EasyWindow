@@ -3,10 +3,12 @@ import Foundation
 @MainActor
 final class SettingsStore {
     private let fileURL: URL
+    private let fileManager: FileManager
     private(set) var settings: UserSettings
 
-    init(fileManager: FileManager = .default) {
-        let directory = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+    init(directoryURL: URL? = nil, fileManager: FileManager = .default) {
+        self.fileManager = fileManager
+        let directory = directoryURL ?? fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
             .appendingPathComponent("EasyWindow", isDirectory: true)
         fileURL = directory.appendingPathComponent("settings.json")
 
@@ -53,9 +55,24 @@ final class SettingsStore {
         save()
     }
 
+    func setGap(_ gap: Double, for displayID: String) {
+        var current = profile(for: displayID)
+        current.gap = min(24, max(0, gap))
+        updateProfile(current, for: displayID)
+    }
+
+    /// Clears learned workspace preferences while preserving onboarding and launch-at-login consent.
+    func resetWorkspacePreferences() {
+        settings.profiles = [:]
+        settings.appRules = [:]
+        settings.isPaused = false
+        settings.shortcuts = ShortcutPreferences()
+        save()
+    }
+
     private func save() {
         do {
-            try FileManager.default.createDirectory(
+            try fileManager.createDirectory(
                 at: fileURL.deletingLastPathComponent(),
                 withIntermediateDirectories: true
             )

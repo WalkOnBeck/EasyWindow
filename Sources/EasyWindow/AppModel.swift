@@ -29,7 +29,16 @@ final class AppModel: ObservableObject {
     @Published private(set) var lastError: String?
     @Published private(set) var settingsRevision = 0
     @Published private(set) var shortcutPreferences: ShortcutPreferences
+    @Published private(set) var hasShortcutConflict = false
+    @Published private(set) var onboardingReplayRequested = false
     @Published var selectedDisplayID: String?
+
+    var focusedBundleIdentifier: String? { windows.first(where: \.isFocused)?.bundleIdentifier }
+
+    var allDisplayProfiles: [String: DisplayProfile] {
+        _ = settingsRevision
+        return store.settings.profiles
+    }
 
     init() {
         isPaused = store.settings.isPaused
@@ -45,6 +54,7 @@ final class AppModel: ObservableObject {
         accessibility.onChange = { [weak self] in self?.scheduleRefresh() }
         shortcuts.onAction = { [weak self] action in self?.handle(action) }
         shortcuts.onRegistrationFailure = { [weak self] _ in
+            self?.hasShortcutConflict = true
             self?.lastError = "快捷键已被其他应用占用，可从菜单栏使用对应操作。"
         }
         shortcuts.configure(enabled: shortcutPreferences.enabled && hasCompletedOnboarding, modifier: shortcutPreferences.modifier)
@@ -71,9 +81,15 @@ final class AppModel: ObservableObject {
         accessibility.requestAuthorizationPrompt()
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(1))
-            self?.isAuthorized = self?.accessibility.isAuthorized ?? false
-            if self?.isAuthorized == true { self?.scheduleRefresh() }
+            self?.refreshAuthorizationStatus()
         }
+    }
+
+    @discardableResult
+    func refreshAuthorizationStatus() -> Bool {
+        isAuthorized = accessibility.isAuthorized
+        if isAuthorized { scheduleRefresh() }
+        return isAuthorized
     }
 
     func togglePaused() {
@@ -93,11 +109,25 @@ final class AppModel: ObservableObject {
         store.completeOnboarding()
         store.setPaused(false)
         settingsRevision += 1
+        hasShortcutConflict = false
         shortcuts.configure(enabled: shortcutPreferences.enabled, modifier: shortcutPreferences.modifier)
         scheduleRefresh()
     }
 
     func markWelcomePresented() { hasPresentedWelcome = true }
+
+    func replayOnboarding() {
+        onboardingReplayRequested = true
+        markWelcomePresented()
+    }
+
+    func clearReplayRequest() { onboardingReplayRequested = false }
+
+    func recheckShortcuts() {
+        lastError = nil
+        hasShortcutConflict = false
+        shortcuts.configure(enabled: shortcutPreferences.enabled && hasCompletedOnboarding, modifier: shortcutPreferences.modifier)
+    }
 
     func setLayout(_ kind: LayoutKind, for displayID: String) {
         var profile = store.profile(for: displayID)
@@ -136,6 +166,7 @@ final class AppModel: ObservableObject {
     private func saveShortcutPreferences() {
         store.setShortcuts(shortcutPreferences)
         settingsRevision += 1
+        hasShortcutConflict = false
         shortcuts.configure(enabled: shortcutPreferences.enabled && hasCompletedOnboarding, modifier: shortcutPreferences.modifier)
         lastError = nil
     }
@@ -154,6 +185,18 @@ final class AppModel: ObservableObject {
         var profile = store.profile(for: displayID)
         profile.mainWindowEnabled = enabled
         store.updateProfile(profile, for: displayID)
+        settingsRevision += 1
+        scheduleRefresh()
+    }
+
+    func setGap(_ gap: Double, for displayID: String) {
+        store.setGap(gap, for: displayID)
+        settingsRevision += 1
+        scheduleRefresh()
+    }
+
+    func resetWorkspacePreferences() {
+        store.resetWorkspacePreferences()
         settingsRevision += 1
         scheduleRefresh()
     }
@@ -210,6 +253,18 @@ final class AppModel: ObservableObject {
 
     func tiledBundleIdentifiers(for displayID: String) -> [String] {
         Array(Set(windows.filter { $0.displayID == displayID }.map(\.bundleIdentifier))).sorted()
+    }
+
+    func allKnownBundleIdentifiers() -> [String] {
+        _ = settingsRevision
+        return Set(windows.map(\.bundleIdentifier) + store.settings.appRules.keys).sorted()
+    }
+
+    func displayName(for displayID: String) -> String {
+        guard let display = DisplayDescriptor.current().first(where: { $0.id == displayID }) else {
+            return "已拔除显示器 · \(displayID.prefix(4))"
+        }
+        return display.screen.localizedName
     }
 
     private func registerPointerMonitors() {
