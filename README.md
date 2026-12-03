@@ -33,6 +33,7 @@ The script creates an ad hoc signed development bundle. Direct distribution stil
 - Reversible Focus / No peek / Clean Space modes with a deterministic planner, dimming/veiling overlays, a clickable exit badge, and Esc/menu exit that restores the saved frames and order.
 - Tab View: a keyboard-navigable window overview (`⌃⌥Tab`) that reads titles only into runtime memory, activates the selected window, and discards the overlay on close.
 - Setups: save named app/layout scenarios, activate or toggle them with `⌃⌥1…9`, launch missing apps, hide non-scenario apps without quitting them, and restore hidden apps on exit.
+- Appearance preferences: system/light/dark mode, accent presets, highlight opacity, border stroke, and reduced-motion preference, persisted locally and applied instantly to panels and the swap overlay.
 - Local versioned settings, app tiling rules, pause/resume, and launch-at-login setting.
 - Configurable global modifier combinations, shortcut disable, directional swap and pause/resume, with registration-conflict feedback.
 - A design-aligned menu bar panel: real status, layout tiles, per-display window count and main ratio, focused-window tiling toggle, pause/resume, settings and onboarding replay.
@@ -42,11 +43,11 @@ The script creates an ad hoc signed development bundle. Direct distribution stil
 
 The first version deliberately avoids window-content capture. Window titles are read into runtime memory only; persisted settings contain app bundle identifiers and display profiles.
 
-Automation coverage includes 79 XCTest cases for layout determinism, bounds, gaps, portrait ratios, minimum-size fallbacks, settings persistence and version fallback, no-title-on-disk behavior, model defaults, hotkey dispatch mapping, toolbar geometry, toolbar window ordering, deterministic swap-target selection, stack assignment/cycling, reversible mode transitions/restoration, Tab View navigation/selection, and setup normalization/persistence. Run them with `swift test`.
+Automation coverage includes 86 XCTest cases for layout determinism, bounds, gaps, portrait ratios, minimum-size fallbacks, settings persistence and version fallback, no-title-on-disk behavior, model defaults, hotkey dispatch mapping, toolbar geometry, toolbar window ordering, deterministic swap-target selection, stack assignment/cycling, reversible mode transitions/restoration, Tab View navigation/selection, setup normalization/persistence, and appearance planning. Run them with `swift test`.
 
 ## Known next implementation slices
 
-Focus/No peek/Clean Space, Tab View, Setups, and appearance customization remain unimplemented. Keyboard-driven swapping, divider dragging, stack cycling, and the drag-to-swap target highlight work together. Stage Manager and Spaces behavior must be validated on supported macOS versions before promising automation beyond the public APIs. Release packaging also needs production signing, hardened runtime configuration, and notarization.
+License activation and signed updates remain unimplemented; the UI reports them honestly as unavailable instead of implying success. Stage Manager and Spaces behavior must be validated on supported macOS versions before promising automation beyond the public APIs. Release packaging also needs production signing, hardened runtime configuration, and notarization.
 
 ## 简体中文
 
@@ -89,6 +90,7 @@ swift test
 - 可逆的 Focus / No peek / Clean Space 模式：确定性规划器、暗化/遮蔽覆盖层、可点击退出提示，Esc 或菜单退出后恢复保存的窗口位置与顺序。
 - Tab View：快捷键 `⌃⌥Tab` 打开窗口总览，方向键浏览、Enter 激活所选窗口、Esc 关闭；标题只在运行时内存中存在，关闭即丢弃。
 - Setups：保存命名场景（应用组合 + 每屏布局），`⌃⌥1…9` 或菜单一键启动/退出；缺失应用自动打开，场景外应用只隐藏不退出，退出时恢复；仅持久化应用标识与布局。
+- 外观偏好：跟随系统/浅色/深色、强调色预设、高亮透明度、边框描边与减少动态效果，本地持久化并即时应用到面板与交换高亮。
 - 本地版本化设置、应用平铺规则、暂停/恢复和登录时启动设置。
 - 可配置的全局修饰键组合、快捷键禁用、方向交换、暂停/恢复，以及注册冲突提示。
 - 按 UI 设计稿重构的菜单栏面板：真实状态、布局磁贴、每屏窗口数与主窗比例、当前窗口平铺开关、暂停/恢复、设置与导览重播。
@@ -98,8 +100,8 @@ swift test
 
 首版刻意不采集窗口内容。窗口标题只在运行时内存中读取；持久化设置仅保存应用 bundle identifier 和显示器配置。
 
-自动化测试现有 79 个 XCTest 用例，覆盖布局确定性、边界与间距、竖屏主窗比例、最小尺寸回退、设置持久化与版本回退、标题不落盘、模型默认值、快捷键映射、工具条位置与窗口排序、交换目标判定、堆叠分组与切换、可逆模式切换与恢复、Tab View 导航与选择，以及 Setups 规范化与持久化；使用 `swift test` 运行。
+自动化测试现有 86 个 XCTest 用例，覆盖布局确定性、边界与间距、竖屏主窗比例、最小尺寸回退、设置持久化与版本回退、标题不落盘、模型默认值、快捷键映射、工具条位置与窗口排序、交换目标判定、堆叠分组与切换、可逆模式切换与恢复、Tab View 导航与选择、Setups 规范化与持久化，以及外观规划与持久化；使用 `swift test` 运行。
 
 ### 后续计划
 
-外观自定义目前尚未实现。键盘交换、分割边界拖动、交换目标高亮、堆叠成员切换、三种可逆模式、Tab View 与 Setups 均已可用。在承诺支持更广泛的自动化之前，必须先在受支持的 macOS 版本上验证 Stage Manager 和 Spaces 行为。正式发行还需要生产签名、强化运行时配置和公证。
+许可激活与签名更新尚未实现，界面会如实显示为不可用，不伪装成功。在承诺支持更广泛的自动化之前，必须先在受支持的 macOS 版本上验证 Stage Manager 和 Spaces 行为。正式发行还需要生产签名、强化运行时配置和公证。

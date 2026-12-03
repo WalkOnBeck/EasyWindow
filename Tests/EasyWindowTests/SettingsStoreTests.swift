@@ -43,6 +43,24 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(reopened.settings.shortcuts.modifier, .controlOptionShift)
     }
 
+    func testAppearancePersistsAndClampsOpacity() throws {
+        let store = makeStore()
+        var preferences = AppearancePreferences()
+        preferences.mode = .dark
+        preferences.accentName = "青绿"
+        preferences.highlightOpacity = 9
+        preferences.showBorders = false
+        preferences.reduceMotion = true
+        store.updateAppearance(preferences)
+
+        let reopened = makeStore()
+        XCTAssertEqual(reopened.settings.appearance.mode, .dark)
+        XCTAssertEqual(reopened.settings.appearance.accentName, "青绿")
+        XCTAssertEqual(reopened.settings.appearance.highlightOpacity, 0.45)
+        XCTAssertFalse(reopened.settings.appearance.showBorders)
+        XCTAssertTrue(reopened.settings.appearance.reduceMotion)
+    }
+
     func testSetupsPersistWithoutTitles() throws {
         let store = makeStore()
         let profile = DisplayProfile(layout: .columns, tileLimit: 3)

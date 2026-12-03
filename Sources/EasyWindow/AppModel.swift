@@ -50,6 +50,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var isTabViewPresented = false
     @Published private(set) var setups: [SetupDefinition] = []
     @Published private(set) var activeSetupID: UUID?
+    @Published private(set) var appearance: AppearancePreferences
     @Published var selectedDisplayID: String?
     private var applicationsHiddenBySetup: [String] = []
 
@@ -68,6 +69,7 @@ final class AppModel: ObservableObject {
         launchAtLogin = SMAppService.mainApp.status == .enabled
         shortcutPreferences = store.settings.shortcuts
         setups = store.settings.setups
+        appearance = store.settings.appearance
     }
 
     func start() {
@@ -77,6 +79,7 @@ final class AppModel: ObservableObject {
         accessibility.onChange = { [weak self] in self?.scheduleRefresh() }
         accessibility.onGeometryChange = { [weak self] in self?.scheduleToolbarGeometryRefresh() }
         modeOverlay.onRequestExit = { [weak self] in self?.exitWorkspaceMode() }
+        applyAppearance()
         shortcuts.onAction = { [weak self] action in self?.handle(action) }
         shortcuts.onRegistrationFailure = { [weak self] _ in
             self?.hasShortcutConflict = true
@@ -408,6 +411,21 @@ final class AppModel: ObservableObject {
         workspaceMode = next
         windowToolbar.hide()
         swapHighlight.hide()
+    }
+
+    func updateAppearance(_ preferences: AppearancePreferences) {
+        store.updateAppearance(preferences)
+        appearance = store.settings.appearance
+        settingsRevision += 1
+        applyAppearance()
+    }
+
+    private func applyAppearance() {
+        NSApp.appearance = AppearancePlanner.appearance(for: appearance.mode)
+        swapHighlight.updateAppearance(
+            opacity: CGFloat(AppearancePlanner.boundedOpacity(appearance.highlightOpacity)),
+            showBorder: appearance.showBorders
+        )
     }
 
     func saveSetup(_ setup: SetupDefinition) {

@@ -883,34 +883,67 @@ struct SettingsView: View {
 
     private var appearancePanel: some View {
         Group {
-            sectionHeader("外观", "当前跟随系统浅色 / 深色与减少动态效果设置。")
+            sectionHeader("外观", "修改即时预览并保存到本地，重启后保留；跟随系统时尊重系统外观。")
             GroupBox {
                 VStack(alignment: .leading, spacing: 10) {
-                    Picker("外观", selection: .constant(0)) {
-                        Text("跟随系统").tag(0)
-                        Text("浅色").tag(1).disabled(true)
-                        Text("深色").tag(2).disabled(true)
+                    Picker("外观", selection: Binding(
+                        get: { model.appearance.mode },
+                        set: { mode in
+                            model.updateAppearance(updatedAppearance { $0.mode = mode })
+                        }
+                    )) {
+                        ForEach(AppearanceMode.allCases) { mode in Text(mode.label).tag(mode) }
                     }
-                    .accessibilityLabel("外观，目前仅支持跟随系统")
-                    HStack {
-                        Text("窗口边框 / 高亮（强调色）")
-                        Spacer()
-                        RoundedRectangle(cornerRadius: 5)
-                            .fill(Color.accentColor.opacity(0.35))
-                            .frame(width: 42, height: 14)
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.accentColor, lineWidth: 2))
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel("外观模式")
+
+                    Picker("强调色", selection: Binding(
+                        get: { model.appearance.accentName },
+                        set: { name in
+                            model.updateAppearance(updatedAppearance { $0.accentName = name })
+                        }
+                    )) {
+                        ForEach(AccentChoice.presets) { accent in Text(accent.name).tag(accent.name) }
                     }
-                    Toggle("高对比度焦点环", isOn: .constant(true))
-                        .disabled(true)
-                        .accessibilityLabel("高对比度焦点环，由系统管理")
-                    Toggle("尊重减少动态效果", isOn: .constant(true))
-                        .disabled(true)
-                        .accessibilityLabel("尊重减少动态效果，由系统管理")
+                    .accessibilityLabel("强调色")
+
+                    Slider(value: Binding(
+                        get: { model.appearance.highlightOpacity },
+                        set: { value in
+                            model.updateAppearance(updatedAppearance { $0.highlightOpacity = value })
+                        }
+                    ), in: 0.06...0.45, step: 0.01)
+                    .accessibilityLabel("高亮透明度")
+                    Text("高亮透明度：\(Int(model.appearance.highlightOpacity * 100))%")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Toggle("显示窗口边框 / 高亮描边", isOn: Binding(
+                        get: { model.appearance.showBorders },
+                        set: { value in
+                            model.updateAppearance(updatedAppearance { $0.showBorders = value })
+                        }
+                    ))
+                    .accessibilityLabel("显示窗口边框高亮描边")
+
+                    Toggle("减少动态效果", isOn: Binding(
+                        get: { model.appearance.reduceMotion },
+                        set: { value in
+                            model.updateAppearance(updatedAppearance { $0.reduceMotion = value })
+                        }
+                    ))
+                    .accessibilityLabel("减少动态效果")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            infoCallout("自定义主题、边框颜色与菜单栏图标属于 P2 外观需求，尚未接入。", symbol: "paintpalette")
+            infoCallout("高对比度焦点环由系统管理；减少动态效果偏好会与系统设置一并尊重。", symbol: "paintpalette")
         }
+    }
+
+    private func updatedAppearance(_ mutate: (inout AppearancePreferences) -> Void) -> AppearancePreferences {
+        var current = model.appearance
+        mutate(&current)
+        return current
     }
 
     private var licensePanel: some View {

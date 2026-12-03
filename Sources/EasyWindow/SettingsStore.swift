@@ -70,6 +70,11 @@ final class SettingsStore {
         save()
     }
 
+    func updateAppearance(_ preferences: AppearancePreferences) {
+        settings.appearance = AppearancePlanner.normalized(preferences)
+        save()
+    }
+
     func setGap(_ gap: Double, for displayID: String) {
         var current = profile(for: displayID)
         current.gap = min(24, max(0, gap))

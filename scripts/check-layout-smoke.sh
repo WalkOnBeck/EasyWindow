@@ -14,6 +14,7 @@ swiftc \
     -target arm64-apple-macosx15.0 \
     -module-cache-path "$MODULE_CACHE" \
     Sources/EasyWindow/Models.swift \
+    Sources/EasyWindow/ExtensionContracts.swift \
     Sources/EasyWindow/LayoutEngine.swift \
     scripts/LayoutSmoke.swift \
     -framework AppKit \

@@ -34,6 +34,7 @@ enum SwapTargetPlanner {
 @MainActor
 final class SwapHighlightController {
     private let panel: NSPanel
+    private let highlight: SwapHighlightView
 
     init() {
         panel = NSPanel(
@@ -52,7 +53,7 @@ final class SwapHighlightController {
         panel.isReleasedWhenClosed = false
         panel.setAccessibilityLabel("拖动交换目标")
 
-        let highlight = SwapHighlightView()
+        highlight = SwapHighlightView()
         highlight.translatesAutoresizingMaskIntoConstraints = false
         let content = NSView()
         content.addSubview(highlight)
@@ -73,10 +74,18 @@ final class SwapHighlightController {
     func hide() {
         panel.orderOut(nil)
     }
+
+    func updateAppearance(opacity: CGFloat, showBorder: Bool) {
+        highlight.opacity = opacity
+        highlight.showBorder = showBorder
+        highlight.needsDisplay = true
+    }
 }
 
 private final class SwapHighlightView: NSView {
     private let label = NSTextField(labelWithString: "释放以交换")
+    var opacity: CGFloat = 0.14
+    var showBorder = true
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -106,8 +115,9 @@ private final class SwapHighlightView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 8, yRadius: 8)
-        NSColor.controlAccentColor.withAlphaComponent(0.14).setFill()
+        NSColor.controlAccentColor.withAlphaComponent(opacity).setFill()
         path.fill()
+        guard showBorder else { return }
         path.lineWidth = 2
         path.setLineDash([6, 4], count: 2, phase: 0)
         NSColor.controlAccentColor.setStroke()

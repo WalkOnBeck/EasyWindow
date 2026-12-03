@@ -30,6 +30,60 @@ enum MainWindowRatio: Double, CaseIterable, Codable, Identifiable {
     }
 }
 
+enum AppearanceMode: String, CaseIterable, Codable, Identifiable {
+    case system, light, dark
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .system: "跟随系统"
+        case .light: "浅色"
+        case .dark: "深色"
+        }
+    }
+}
+
+struct AccentChoice: Hashable, Codable, Identifiable {
+    var id: String { name }
+
+    let name: String
+    let red: Double
+    let green: Double
+    let blue: Double
+
+    static let presets: [AccentChoice] = [
+        AccentChoice(name: "系统强调色", red: -1, green: -1, blue: -1),
+        AccentChoice(name: "蓝色", red: 0.20, green: 0.48, blue: 0.95),
+        AccentChoice(name: "青绿", red: 0.12, green: 0.68, blue: 0.60),
+        AccentChoice(name: "橙色", red: 0.95, green: 0.52, blue: 0.18),
+        AccentChoice(name: "紫色", red: 0.62, green: 0.40, blue: 0.90)
+    ]
+}
+
+struct AppearancePreferences: Codable, Equatable {
+    var mode: AppearanceMode = .system
+    var accentName: String = AccentChoice.presets[0].name
+    var highlightOpacity: Double = 0.18
+    var showBorders = true
+    var reduceMotion = false
+
+    private enum CodingKeys: String, CodingKey {
+        case mode, accentName, highlightOpacity, showBorders, reduceMotion
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        mode = try values.decodeIfPresent(AppearanceMode.self, forKey: .mode) ?? .system
+        accentName = try values.decodeIfPresent(String.self, forKey: .accentName) ?? AccentChoice.presets[0].name
+        highlightOpacity = try values.decodeIfPresent(Double.self, forKey: .highlightOpacity) ?? 0.18
+        showBorders = try values.decodeIfPresent(Bool.self, forKey: .showBorders) ?? true
+        reduceMotion = try values.decodeIfPresent(Bool.self, forKey: .reduceMotion) ?? false
+    }
+}
+
 enum GlobalShortcutModifier: String, CaseIterable, Codable, Identifiable {
     case controlOption
     case controlShift
@@ -111,9 +165,10 @@ struct UserSettings: Codable {
     var appRules: [String: AppRule] = [:]
     var shortcuts = ShortcutPreferences()
     var setups: [SetupDefinition] = []
+    var appearance = AppearancePreferences()
 
     private enum CodingKeys: String, CodingKey {
-        case version, isPaused, hasCompletedOnboarding, launchAtLogin, profiles, appRules, shortcuts, setups
+        case version, isPaused, hasCompletedOnboarding, launchAtLogin, profiles, appRules, shortcuts, setups, appearance
     }
 
     init() {}
@@ -128,6 +183,7 @@ struct UserSettings: Codable {
         appRules = try values.decodeIfPresent([String: AppRule].self, forKey: .appRules) ?? [:]
         shortcuts = try values.decodeIfPresent(ShortcutPreferences.self, forKey: .shortcuts) ?? ShortcutPreferences()
         setups = try values.decodeIfPresent([SetupDefinition].self, forKey: .setups) ?? []
+        appearance = try values.decodeIfPresent(AppearancePreferences.self, forKey: .appearance) ?? AppearancePreferences()
     }
 }
 
