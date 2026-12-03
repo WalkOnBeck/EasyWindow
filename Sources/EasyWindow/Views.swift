@@ -73,6 +73,7 @@ struct MenuBarPanel: View {
                 Button("与右侧窗口交换") { model.perform(.right) }
                 Button("与上方窗口交换") { model.perform(.up) }
                 Button("与下方窗口交换") { model.perform(.down) }
+                Button("切换堆叠成员") { model.perform(.cycleStack) }
                 Divider()
                 Button("重播首次导览") {
                     model.replayOnboarding()
@@ -658,6 +659,12 @@ struct SettingsView: View {
                 }
                 .accessibilityLabel("最大平铺窗口数")
 
+                Toggle("超额窗口叠放（Stacks）", isOn: Binding(
+                    get: { model.stacksEnabled(for: displayID) },
+                    set: { model.setStacksEnabled($0, for: displayID) }
+                ))
+                .accessibilityLabel("超额窗口叠放")
+
                 infoCallout("竖屏时主窗口优先位于上方；应用最小尺寸优先于比例。超宽屏 Side 布局最多 5 个窗口。", symbol: "info.circle")
             } else {
                 Text("未检测到显示器").foregroundStyle(.secondary)
@@ -831,6 +838,7 @@ struct SettingsView: View {
         let rows = [
             ShortcutDefinition(name: "与相邻窗口交换", keys: "\(modifier) + 方向键", implemented: true),
             ShortcutDefinition(name: "暂停 / 恢复", keys: "\(modifier)T", implemented: true),
+            ShortcutDefinition(name: "切换堆叠成员", keys: "\(modifier)]", implemented: true),
             ShortcutDefinition(name: "切换布局", keys: "\(modifier)L", implemented: false),
             ShortcutDefinition(name: "主窗口比例", keys: "\(modifier)R", implemented: false),
             ShortcutDefinition(name: "Tab View", keys: "\(modifier)Tab", implemented: false),

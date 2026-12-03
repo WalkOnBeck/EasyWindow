@@ -94,6 +94,16 @@ final class AXWindowService {
         return result
     }
 
+    /// Brings a window to the front without activating its application.
+    @discardableResult
+    func raise(_ window: ManagedWindow) -> Bool {
+        let status = AXUIElementPerformAction(window.element, kAXRaiseAction as CFString)
+        if status != .success {
+            NSLog("EW_DIAG AX_RAISE failed status=%d", status.rawValue)
+        }
+        return status == .success
+    }
+
     @discardableResult
     func move(_ window: ManagedWindow, to cocoaFrame: CGRect) -> Bool {
         var position = CoordinateMapper.cocoaToAccessibility(cocoaFrame).origin

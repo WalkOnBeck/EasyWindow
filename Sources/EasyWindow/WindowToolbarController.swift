@@ -5,6 +5,9 @@ struct WindowToolbarState {
     let canDrag: Bool
     let canSwap: Bool
     let canMakeMain: Bool
+    let canCycleStack: Bool
+    let stackPosition: Int
+    let stackCount: Int
     let isFloating: Bool
     let isApplicationExcluded: Bool
 }
@@ -12,6 +15,7 @@ struct WindowToolbarState {
 enum WindowToolbarAction {
     case swap
     case makeMain
+    case cycleStack
     case toggleFloating
     case excludeApplication
 }
@@ -70,6 +74,7 @@ final class WindowToolbarController {
     private let dragHandle: WindowToolbarDragHandle
     private let swapButton: NSButton
     private let mainButton: NSButton
+    private let stackButton: NSButton
     private let floatingButton: NSButton
     private let excludeButton: NSButton
 
@@ -88,9 +93,10 @@ final class WindowToolbarController {
             label: "设为主窗口",
             action: .makeMain
         )
+        stackButton = Self.makeButton(symbol: "square.stack.3d.up", label: "切换堆叠成员", action: .cycleStack)
         floatingButton = Self.makeButton(symbol: "eye", label: "浮动此窗口", action: .toggleFloating)
         excludeButton = Self.makeButton(symbol: "nosign", label: "排除此应用", action: .excludeApplication)
-        for button in [swapButton, mainButton, floatingButton, excludeButton] {
+        for button in [swapButton, mainButton, stackButton, floatingButton, excludeButton] {
             (button as? WindowToolbarButton)?.actionHandler = onAction
         }
 
@@ -128,9 +134,6 @@ final class WindowToolbarController {
         stack.addArrangedSubview(Self.makeSeparator())
         stack.addArrangedSubview(swapButton)
         stack.addArrangedSubview(mainButton)
-        let stackButton = Self.makeButton(symbol: "square.stack.3d.up", label: "切换堆叠成员，规划中", action: nil)
-        stackButton.isEnabled = false
-        stackButton.toolTip = "切换堆叠成员（规划中）"
         stack.addArrangedSubview(stackButton)
         stack.addArrangedSubview(Self.makeSeparator())
         stack.addArrangedSubview(floatingButton)
@@ -152,6 +155,12 @@ final class WindowToolbarController {
         dragHandle.toolTip = state.canDrag ? "拖动以交换窗口" : "此窗口不可移动"
         swapButton.isEnabled = state.canSwap
         mainButton.isEnabled = state.canMakeMain
+        stackButton.isEnabled = state.canCycleStack
+        let stackLabel = state.stackCount > 1
+            ? "切换堆叠成员（\(state.stackPosition)/\(state.stackCount)）"
+            : "切换堆叠成员"
+        stackButton.toolTip = state.canCycleStack ? stackLabel : "此窗口没有可切换的堆叠成员"
+        stackButton.setAccessibilityLabel(stackLabel)
         excludeButton.isEnabled = !state.isApplicationExcluded
         floatingButton.image = Self.symbol(state.isFloating ? "eye.slash" : "eye")
         floatingButton.toolTip = state.isFloating ? "恢复平铺此窗口" : "本次会话浮动此窗口"

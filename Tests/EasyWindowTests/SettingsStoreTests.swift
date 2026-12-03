@@ -43,6 +43,21 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(reopened.settings.shortcuts.modifier, .controlOptionShift)
     }
 
+    func testStacksPreferencePersistsAndLegacyProfileDefaultsToEnabled() throws {
+        let store = makeStore()
+        var legacy = DisplayProfile(layout: .grid, tileLimit: 4)
+        legacy.stacksEnabled = false
+        store.updateProfile(legacy, for: "display-a")
+        XCTAssertEqual(makeStore().profile(for: "display-a").stacksEnabled, false)
+
+        let fileURL = directory.appendingPathComponent("settings.json")
+        var json = try XCTUnwrap(String(data: Data(contentsOf: fileURL), encoding: .utf8))
+        json = json.replacingOccurrences(of: "\"stacksEnabled\" : false", with: "")
+        try json.write(to: fileURL, atomically: true, encoding: .utf8)
+
+        XCTAssertEqual(makeStore().profile(for: "display-a").stacksEnabled, true)
+    }
+
     func testGapIsSavedPerDisplay() {
         let store = makeStore()
         store.setGap(18, for: "display-a")

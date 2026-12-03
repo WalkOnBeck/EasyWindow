@@ -59,6 +59,39 @@ struct DisplayProfile: Codable, Equatable {
     var mainWindowEnabled = false
     var mainRatio: Double = MainWindowRatio.threeFifths.rawValue
     var gap: Double = 8
+    var stacksEnabled = true
+
+    private enum CodingKeys: String, CodingKey {
+        case layout, tileLimit, mainWindowEnabled, mainRatio, gap, stacksEnabled
+    }
+
+    init() {}
+
+    init(
+        layout: LayoutKind = .grid,
+        tileLimit: Int = 4,
+        mainWindowEnabled: Bool = false,
+        mainRatio: Double = MainWindowRatio.threeFifths.rawValue,
+        gap: Double = 8,
+        stacksEnabled: Bool = true
+    ) {
+        self.layout = layout
+        self.tileLimit = tileLimit
+        self.mainWindowEnabled = mainWindowEnabled
+        self.mainRatio = mainRatio
+        self.gap = gap
+        self.stacksEnabled = stacksEnabled
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        layout = try values.decodeIfPresent(LayoutKind.self, forKey: .layout) ?? .grid
+        tileLimit = try values.decodeIfPresent(Int.self, forKey: .tileLimit) ?? 4
+        mainWindowEnabled = try values.decodeIfPresent(Bool.self, forKey: .mainWindowEnabled) ?? false
+        mainRatio = try values.decodeIfPresent(Double.self, forKey: .mainRatio) ?? MainWindowRatio.threeFifths.rawValue
+        gap = try values.decodeIfPresent(Double.self, forKey: .gap) ?? 8
+        stacksEnabled = try values.decodeIfPresent(Bool.self, forKey: .stacksEnabled) ?? true
+    }
 }
 
 struct AppRule: Codable, Equatable {

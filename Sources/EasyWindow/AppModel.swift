@@ -21,6 +21,8 @@ final class AppModel: ObservableObject {
     private var hasStarted = false
     private var orderedWindowIDs: [String: [WindowIdentity]] = [:]
     private var floatingWindowIDs: Set<WindowIdentity> = []
+    private var stackActiveIndices: [String: [Int: Int]] = [:]
+    private var stackRaisedMembers: [String: [Int: WindowIdentity]] = [:]
     private lazy var windowToolbar = WindowToolbarController(
         onAction: { [weak self] action in self?.performToolbarAction(action) },
         onDrag: { [weak self] phase, point in self?.handleToolbarDrag(phase, at: point) }
@@ -218,6 +220,20 @@ final class AppModel: ObservableObject {
         scheduleRefresh()
     }
 
+    func setStacksEnabled(_ enabled: Bool, for displayID: String) {
+        var current = store.profile(for: displayID)
+        current.stacksEnabled = enabled
+        store.updateProfile(current, for: displayID)
+        settingsRevision += 1
+        if !enabled { stackActiveIndices[displayID] = nil }
+        scheduleRefresh()
+    }
+
+    func stacksEnabled(for displayID: String) -> Bool {
+        _ = settingsRevision
+        return store.profile(for: displayID).stacksEnabled
+    }
+
     func resetWorkspacePreferences() {
         store.resetWorkspacePreferences()
         settingsRevision += 1
@@ -266,6 +282,18 @@ final class AppModel: ObservableObject {
         var profile = store.profile(for: displayID)
         if let preview = previewMainRatios[displayID] { profile.mainRatio = preview }
         return profile
+    }
+
+    private func currentStackAssignment(for displayID: String) -> StackAssignment? {
+        guard windows.contains(where: { $0.displayID == displayID && $0.isFocused }) else { return nil }
+        let order = orderedWindowIDs[displayID] ?? windows.filter { $0.displayID == displayID }.map(\.identity)
+        let currentProfile = profile(for: displayID)
+        return StackPlanner.assign(
+            order: order,
+            capacity: min(currentProfile.tileLimit, maximumTileCount(for: displayID)),
+            enabled: currentProfile.stacksEnabled,
+            activeIndices: stackActiveIndices[displayID] ?? [:]
+        )
     }
 
     func maximumTileCount(for displayID: String) -> Int {
@@ -476,6 +504,7 @@ final class AppModel: ObservableObject {
         case .right: swapFocused(toward: .right)
         case .up: swapFocused(toward: .up)
         case .down: swapFocused(toward: .down)
+        case .cycleStack: cycleStack()
         }
     }
 
@@ -541,7 +570,34 @@ final class AppModel: ObservableObject {
             }
         case .excludeApplication:
             setTilingEnabled(false, for: source.bundleIdentifier)
+        case .cycleStack:
+            cycleStack()
+            return
         }
+        applyLayouts()
+        updateWindowToolbar()
+        scheduleRefresh(delay: .milliseconds(60))
+    }
+
+    func cycleStack() {
+        guard !isPaused, let focused = windows.first(where: \.isFocused) else { return }
+        let displayID = focused.displayID
+        let ordered = orderedWindowIDs[displayID] ?? windows.filter { $0.displayID == displayID }.map(\.identity)
+        let currentProfile = profile(for: displayID)
+        let capacity = min(currentProfile.tileLimit, maximumTileCount(for: displayID))
+        let assignment = StackPlanner.assign(
+            order: ordered,
+            capacity: capacity,
+            enabled: currentProfile.stacksEnabled,
+            activeIndices: stackActiveIndices[displayID] ?? [:]
+        )
+        guard let slot = assignment.slot(containing: focused.identity), slot.members.count > 1 else { return }
+        var indices = stackActiveIndices[displayID] ?? [:]
+        indices[slot.index] = StackPlanner.nextActiveIndex(
+            current: slot.activeIndex,
+            memberCount: slot.members.count
+        )
+        stackActiveIndices[displayID] = indices
         applyLayouts()
         updateWindowToolbar()
         scheduleRefresh(delay: .milliseconds(60))
@@ -585,11 +641,15 @@ final class AppModel: ObservableObject {
                 && !floatingWindowIDs.contains($0.identity)
         }
         let isApplicationExcluded = !isTilingEnabled(for: source.bundleIdentifier)
+        let stack = currentStackAssignment(for: source.displayID)?.slot(containing: source.identity)
         windowToolbar.update(WindowToolbarState(
             frame: toolbarFrame,
             canDrag: source.isMovable,
             canSwap: hasSwapCandidate && !isApplicationExcluded,
             canMakeMain: hasSwapCandidate && !isApplicationExcluded,
+            canCycleStack: (stack?.members.count ?? 0) > 1,
+            stackPosition: stack.map { $0.activeIndex + 1 } ?? 0,
+            stackCount: stack?.members.count ?? 0,
             isFloating: isApplicationExcluded || floatingWindowIDs.contains(source.identity),
             isApplicationExcluded: isApplicationExcluded
         ))
@@ -687,21 +747,46 @@ final class AppModel: ObservableObject {
             let ordered = enabled.sorted {
                 (order.firstIndex(of: $0.identity) ?? Int.max) < (order.firstIndex(of: $1.identity) ?? Int.max)
             }
+            let byIdentity = Dictionary(uniqueKeysWithValues: ordered.map { ($0.identity, $0) })
+            let currentProfile = profile(for: display.id)
+            let capacity = min(currentProfile.tileLimit, maximumTileCount(for: display.id))
+            let assignment = StackPlanner.assign(
+                order: ordered.map(\.identity),
+                capacity: capacity,
+                enabled: currentProfile.stacksEnabled,
+                activeIndices: stackActiveIndices[display.id] ?? [:]
+            )
+            let representatives = assignment.representatives.compactMap { byIdentity[$0] }
             let placements = layoutEngine.placements(
-                windows: ordered,
-                profile: profile(for: display.id),
+                windows: representatives,
+                profile: currentProfile,
                 workArea: display.workArea
             )
-            let placedIDs = Set(placements.map(\.identity))
-            NSLog("EW_DIAG LAYOUT_PLAN candidates=%ld placements=%ld", ordered.count, placements.count)
-            floatedCount += ordered.filter { !placedIDs.contains($0.identity) }.count
-            let byIdentity = Dictionary(uniqueKeysWithValues: ordered.map { ($0.identity, $0) })
-            for placement in placements {
-                guard let window = byIdentity[placement.identity], !approximatelyEqual(window.frame, placement.frame) else { continue }
-                if !accessibility.move(window, to: placement.frame) {
-                    moveFailed = true
+            let frameByRepresentative = Dictionary(uniqueKeysWithValues: placements.map { ($0.identity, $0.frame) })
+            var placedIDs = Set<WindowIdentity>()
+            for slot in assignment.slots {
+                guard let activeID = slot.activeMember, let frame = frameByRepresentative[activeID] else { continue }
+                for memberID in slot.members {
+                    guard let window = byIdentity[memberID] else { continue }
+                    placedIDs.insert(memberID)
+                    guard !approximatelyEqual(window.frame, frame) else { continue }
+                    if !accessibility.move(window, to: frame) { moveFailed = true }
+                }
+                let raised = stackRaisedMembers[display.id] ?? [:]
+                if raised[slot.index] != activeID, let activeWindow = byIdentity[activeID] {
+                    if accessibility.raise(activeWindow) {
+                        var updated = raised
+                        updated[slot.index] = activeID
+                        stackRaisedMembers[display.id] = updated
+                    }
                 }
             }
+            let floated = ordered.filter { !placedIDs.contains($0.identity) }
+            floatedCount += floated.count
+            NSLog(
+                "EW_DIAG LAYOUT_PLAN candidates=%ld slots=%ld placements=%ld floated=%ld",
+                ordered.count, assignment.slots.count, placements.count, floated.count
+            )
         }
         if moveFailed {
             lastError = "有窗口拒绝调整，已跳过该窗口。"
