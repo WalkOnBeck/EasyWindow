@@ -32,6 +32,12 @@ struct EasyWindowApp: App {
         }
         .windowResizability(.contentSize)
 
+        WindowGroup("Setups", id: "setups") {
+            SetupManagementView(model: model)
+                .task { model.start() }
+        }
+        .windowResizability(.contentSize)
+
         Settings {
             SettingsView(model: model)
                 .task { model.start() }

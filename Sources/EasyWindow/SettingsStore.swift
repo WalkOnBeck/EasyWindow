@@ -55,6 +55,21 @@ final class SettingsStore {
         save()
     }
 
+    func saveSetup(_ setup: SetupDefinition) {
+        let normalized = SetupPlanner.normalized(setup)
+        if let index = settings.setups.firstIndex(where: { $0.id == normalized.id }) {
+            settings.setups[index] = normalized
+        } else {
+            settings.setups.append(normalized)
+        }
+        save()
+    }
+
+    func deleteSetup(id: UUID) {
+        settings.setups.removeAll { $0.id == id }
+        save()
+    }
+
     func setGap(_ gap: Double, for displayID: String) {
         var current = profile(for: displayID)
         current.gap = min(24, max(0, gap))

@@ -43,6 +43,40 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(reopened.settings.shortcuts.modifier, .controlOptionShift)
     }
 
+    func testSetupsPersistWithoutTitles() throws {
+        let store = makeStore()
+        let profile = DisplayProfile(layout: .columns, tileLimit: 3)
+        let setup = SetupDefinition(
+            name: " 写作 ",
+            bundleIdentifiers: ["com.example.editor", "com.example.browser"],
+            displayProfiles: ["display-a": profile],
+            shortcut: "1"
+        )
+        store.saveSetup(setup)
+        let reopened = makeStore()
+        XCTAssertEqual(reopened.settings.setups.count, 1)
+        XCTAssertEqual(reopened.settings.setups[0].name, "写作")
+        XCTAssertEqual(reopened.settings.setups[0].bundleIdentifiers, ["com.example.browser", "com.example.editor"])
+        XCTAssertEqual(reopened.settings.setups[0].displayProfiles, ["display-a": profile])
+
+        let fileURL = directory.appendingPathComponent("settings.json")
+        let contents = try String(contentsOf: fileURL, encoding: .utf8)
+        XCTAssertFalse(contents.contains("文档标题"))
+        XCTAssertFalse(contents.lowercased().contains("title"))
+
+        let updated = SetupDefinition(
+            id: setup.id,
+            name: "写作 2",
+            bundleIdentifiers: ["com.example.editor"],
+            displayProfiles: [:],
+            shortcut: nil
+        )
+        store.saveSetup(updated)
+        XCTAssertEqual(makeStore().settings.setups.count, 1)
+        store.deleteSetup(id: setup.id)
+        XCTAssertTrue(makeStore().settings.setups.isEmpty)
+    }
+
     func testStacksPreferencePersistsAndLegacyProfileDefaultsToEnabled() throws {
         let store = makeStore()
         var legacy = DisplayProfile(layout: .grid, tileLimit: 4)

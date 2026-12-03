@@ -48,7 +48,10 @@ final class AppModel: ObservableObject {
     @Published private(set) var onboardingReplayRequested = false
     @Published private(set) var workspaceMode: WorkspaceMode = .none
     @Published private(set) var isTabViewPresented = false
+    @Published private(set) var setups: [SetupDefinition] = []
+    @Published private(set) var activeSetupID: UUID?
     @Published var selectedDisplayID: String?
+    private var applicationsHiddenBySetup: [String] = []
 
     var focusedBundleIdentifier: String? { windows.first(where: \.isFocused)?.bundleIdentifier }
 
@@ -64,6 +67,7 @@ final class AppModel: ObservableObject {
         hasCompletedOnboarding = store.settings.hasCompletedOnboarding
         launchAtLogin = SMAppService.mainApp.status == .enabled
         shortcutPreferences = store.settings.shortcuts
+        setups = store.settings.setups
     }
 
     func start() {
@@ -124,6 +128,7 @@ final class AppModel: ObservableObject {
         if isPaused {
             exitWorkspaceMode()
             dismissTabView()
+            deactivateSetup()
             activeWindowDrag = nil
             activeResizeDisplayID = nil
             previewMainRatios.removeAll()
@@ -405,6 +410,71 @@ final class AppModel: ObservableObject {
         swapHighlight.hide()
     }
 
+    func saveSetup(_ setup: SetupDefinition) {
+        store.saveSetup(setup)
+        setups = store.settings.setups
+        settingsRevision += 1
+    }
+
+    func deleteSetup(id: UUID) {
+        if activeSetupID == id { deactivateSetup() }
+        store.deleteSetup(id: id)
+        setups = store.settings.setups
+        settingsRevision += 1
+    }
+
+    func activateSetup(id: UUID) {
+        guard let setup = setups.first(where: { $0.id == id }) else { return }
+        if activeSetupID != nil { deactivateSetup() }
+        guard isAuthorized, hasCompletedOnboarding, !isPaused else { return }
+
+        for (displayID, var profile) in setup.displayProfiles {
+            profile.stacksEnabled = store.profile(for: displayID).stacksEnabled
+            store.updateProfile(profile, for: displayID)
+        }
+        settingsRevision += 1
+
+        let runningApps = NSWorkspace.shared.runningApplications
+        let runningIDs = Set(runningApps.compactMap(\.bundleIdentifier))
+        for bundleID in SetupPlanner.applicationsToLaunch(in: setup, running: runningIDs) {
+            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { continue }
+            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
+        }
+
+        let included = Set(setup.bundleIdentifiers)
+        let targets = SetupPlanner.hidingTargets(
+            running: runningApps.compactMap { app in
+                guard let bundleID = app.bundleIdentifier else { return nil }
+                return (bundleID, app.processIdentifier)
+            },
+            included: included,
+            ownPID: ProcessInfo.processInfo.processIdentifier
+        )
+        applicationsHiddenBySetup = targets
+        for bundleID in targets {
+            for app in runningApps where app.bundleIdentifier == bundleID { app.hide() }
+        }
+
+        activeSetupID = id
+        scheduleRefresh(delay: .milliseconds(120))
+    }
+
+    func deactivateSetup() {
+        guard activeSetupID != nil else { return }
+        let runningApps = NSWorkspace.shared.runningApplications
+        for bundleID in applicationsHiddenBySetup {
+            for app in runningApps where app.bundleIdentifier == bundleID { app.unhide() }
+        }
+        applicationsHiddenBySetup = []
+        activeSetupID = nil
+        scheduleRefresh(delay: .milliseconds(60))
+    }
+
+    func setup(at digit: Int) -> SetupDefinition? {
+        guard setups.indices.contains(digit) else { return nil }
+        return setups[digit]
+    }
+
     func presentTabView() {
         guard isAuthorized, hasCompletedOnboarding, !isPaused else { return }
         let snapshots = TabViewPlanner.snapshots(from: windows)
@@ -610,6 +680,9 @@ final class AppModel: ObservableObject {
         case .down: swapFocused(toward: .down)
         case .cycleStack: cycleStack()
         case .tabView: presentTabView()
+        case .setup(let digit):
+            guard let setup = setup(at: digit) else { return }
+            if activeSetupID == setup.id { deactivateSetup() } else { activateSetup(id: setup.id) }
         }
     }
 

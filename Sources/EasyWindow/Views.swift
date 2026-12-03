@@ -75,6 +75,18 @@ struct MenuBarPanel: View {
                 Button("与下方窗口交换") { model.perform(.down) }
                 Button("切换堆叠成员") { model.perform(.cycleStack) }
                 Button("Tab View 窗口总览") { model.perform(.tabView) }
+                Button("管理 Setups…") { openWindow(id: "setups") }
+                if !model.setups.isEmpty {
+                    Menu("启动 Setup") {
+                        ForEach(Array(model.setups.enumerated()), id: \.element.id) { index, setup in
+                            if index < 9 {
+                                Button("⌃⌥\(index + 1) \(setup.name)") { model.activateSetup(id: setup.id) }
+                            }
+                        }
+                        Divider()
+                        Button("退出当前 Setup") { model.deactivateSetup() }
+                    }
+                }
                 Divider()
                 Button("专注当前窗口") {
                     if let id = model.focusedWindowIdentity { model.setWorkspaceMode(.focus(window: id)) }
@@ -860,7 +872,7 @@ struct SettingsView: View {
             ShortcutDefinition(name: "Tab View", keys: "\(modifier)Tab", implemented: true),
             ShortcutDefinition(name: "专注模式", keys: "菜单入口 + Esc", implemented: true),
             ShortcutDefinition(name: "防窥 / 清屏", keys: "菜单入口 + Esc", implemented: true),
-            ShortcutDefinition(name: "打开 Setup", keys: "\(modifier)1…9", implemented: false)
+            ShortcutDefinition(name: "打开 Setup", keys: "\(modifier)1…9", implemented: true)
         ]
         guard !shortcutSearch.isEmpty else { return rows }
         return rows.filter {

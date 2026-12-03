@@ -110,9 +110,10 @@ struct UserSettings: Codable {
     var profiles: [String: DisplayProfile] = [:]
     var appRules: [String: AppRule] = [:]
     var shortcuts = ShortcutPreferences()
+    var setups: [SetupDefinition] = []
 
     private enum CodingKeys: String, CodingKey {
-        case version, isPaused, hasCompletedOnboarding, launchAtLogin, profiles, appRules, shortcuts
+        case version, isPaused, hasCompletedOnboarding, launchAtLogin, profiles, appRules, shortcuts, setups
     }
 
     init() {}
@@ -126,6 +127,7 @@ struct UserSettings: Codable {
         profiles = try values.decodeIfPresent([String: DisplayProfile].self, forKey: .profiles) ?? [:]
         appRules = try values.decodeIfPresent([String: AppRule].self, forKey: .appRules) ?? [:]
         shortcuts = try values.decodeIfPresent(ShortcutPreferences.self, forKey: .shortcuts) ?? ShortcutPreferences()
+        setups = try values.decodeIfPresent([SetupDefinition].self, forKey: .setups) ?? []
     }
 }
 
