@@ -94,6 +94,14 @@ final class AXWindowService {
         return result
     }
 
+    /// Activates the owning application and raises the chosen window.
+    @discardableResult
+    func activate(_ window: ManagedWindow) -> Bool {
+        let app = NSRunningApplication(processIdentifier: window.identity.processID)
+        let activated = app?.activate() ?? false
+        return raise(window) && activated
+    }
+
     /// Brings a window to the front without activating its application.
     @discardableResult
     func raise(_ window: ManagedWindow) -> Bool {

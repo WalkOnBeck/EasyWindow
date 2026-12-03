@@ -74,6 +74,7 @@ struct MenuBarPanel: View {
                 Button("与上方窗口交换") { model.perform(.up) }
                 Button("与下方窗口交换") { model.perform(.down) }
                 Button("切换堆叠成员") { model.perform(.cycleStack) }
+                Button("Tab View 窗口总览") { model.perform(.tabView) }
                 Divider()
                 Button("专注当前窗口") {
                     if let id = model.focusedWindowIdentity { model.setWorkspaceMode(.focus(window: id)) }
@@ -856,7 +857,7 @@ struct SettingsView: View {
             ShortcutDefinition(name: "切换堆叠成员", keys: "\(modifier)]", implemented: true),
             ShortcutDefinition(name: "切换布局", keys: "\(modifier)L", implemented: false),
             ShortcutDefinition(name: "主窗口比例", keys: "\(modifier)R", implemented: false),
-            ShortcutDefinition(name: "Tab View", keys: "\(modifier)Tab", implemented: false),
+            ShortcutDefinition(name: "Tab View", keys: "\(modifier)Tab", implemented: true),
             ShortcutDefinition(name: "专注模式", keys: "菜单入口 + Esc", implemented: true),
             ShortcutDefinition(name: "防窥 / 清屏", keys: "菜单入口 + Esc", implemented: true),
             ShortcutDefinition(name: "打开 Setup", keys: "\(modifier)1…9", implemented: false)

@@ -29,6 +29,7 @@ final class AppModel: ObservableObject {
     )
     private lazy var swapHighlight = SwapHighlightController()
     private lazy var modeOverlay = WorkspaceModeOverlayController()
+    private lazy var tabView = TabViewWindowController()
     private var modeSnapshot: WorkspaceModeSnapshot?
     private var escapeGlobalMonitor: Any?
     private var escapeLocalMonitor: Any?
@@ -46,6 +47,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var hasShortcutConflict = false
     @Published private(set) var onboardingReplayRequested = false
     @Published private(set) var workspaceMode: WorkspaceMode = .none
+    @Published private(set) var isTabViewPresented = false
     @Published var selectedDisplayID: String?
 
     var focusedBundleIdentifier: String? { windows.first(where: \.isFocused)?.bundleIdentifier }
@@ -121,6 +123,7 @@ final class AppModel: ObservableObject {
         settingsRevision += 1
         if isPaused {
             exitWorkspaceMode()
+            dismissTabView()
             activeWindowDrag = nil
             activeResizeDisplayID = nil
             previewMainRatios.removeAll()
@@ -402,6 +405,34 @@ final class AppModel: ObservableObject {
         swapHighlight.hide()
     }
 
+    func presentTabView() {
+        guard isAuthorized, hasCompletedOnboarding, !isPaused else { return }
+        let snapshots = TabViewPlanner.snapshots(from: windows)
+        guard !snapshots.isEmpty else { return }
+        tabView.show(
+            windows: snapshots,
+            initialSelection: TabViewPlanner.initialSelection(snapshots),
+            onSelect: { [weak self] identity in
+                Task { @MainActor in self?.activateWindow(identity) }
+            },
+            onCancel: { [weak self] in
+                Task { @MainActor in self?.isTabViewPresented = false }
+            }
+        )
+        isTabViewPresented = true
+    }
+
+    func dismissTabView() {
+        tabView.close()
+        isTabViewPresented = false
+    }
+
+    private func activateWindow(_ identity: WindowIdentity) {
+        isTabViewPresented = false
+        guard let window = windows.first(where: { $0.identity == identity }) else { return }
+        _ = accessibility.activate(window)
+    }
+
     func exitWorkspaceMode() {
         guard workspaceMode != .none else { return }
         modeOverlay.hide()
@@ -578,6 +609,7 @@ final class AppModel: ObservableObject {
         case .up: swapFocused(toward: .up)
         case .down: swapFocused(toward: .down)
         case .cycleStack: cycleStack()
+        case .tabView: presentTabView()
         }
     }
 
@@ -779,6 +811,7 @@ final class AppModel: ObservableObject {
             floatingWindowIDs.removeAll()
             windowToolbar.hide()
             swapHighlight.hide()
+            dismissTabView()
             if workspaceMode != .none {
                 modeOverlay.hide()
                 modeSnapshot = nil

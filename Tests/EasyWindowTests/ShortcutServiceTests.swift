@@ -8,11 +8,11 @@ final class ShortcutServiceTests: XCTestCase {
         var actions: [ShortcutAction] = []
         service.onAction = { actions.append($0) }
 
-        for id in UInt32(1)...UInt32(6) {
+        for id in UInt32(1)...UInt32(7) {
             service.dispatch(hotKeyID: id)
         }
 
-        XCTAssertEqual(actions, [.left, .right, .up, .down, .togglePause, .cycleStack])
+        XCTAssertEqual(actions, [.left, .right, .up, .down, .togglePause, .cycleStack, .tabView])
     }
 
     func testUnknownHotKeyIDIsIgnored() {

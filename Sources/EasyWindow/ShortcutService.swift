@@ -30,6 +30,7 @@ final class ShortcutService {
         register(keyCode: 125, id: 4, action: .down, modifiers: modifiers)
         register(keyCode: 17, id: 5, action: .togglePause, modifiers: modifiers)
         register(keyCode: 30, id: 6, action: .cycleStack, modifiers: modifiers)
+        register(keyCode: 48, id: 7, action: .tabView, modifiers: modifiers)
     }
 
     func dispatch(hotKeyID: UInt32) {
@@ -41,6 +42,7 @@ final class ShortcutService {
         case 4: action = .down
         case 5: action = .togglePause
         case 6: action = .cycleStack
+        case 7: action = .tabView
         default: action = nil
         }
         if let action { onAction?(action) }
@@ -76,7 +78,7 @@ final class ShortcutService {
 }
 
 enum ShortcutAction: Equatable {
-    case left, right, up, down, togglePause, cycleStack
+    case left, right, up, down, togglePause, cycleStack, tabView
 }
 
 private let easyWindowHotKeyHandler: EventHandlerProcPtr = { _, event, userData in
