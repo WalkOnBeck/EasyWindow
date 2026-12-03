@@ -75,6 +75,15 @@ struct MenuBarPanel: View {
                 Button("与下方窗口交换") { model.perform(.down) }
                 Button("切换堆叠成员") { model.perform(.cycleStack) }
                 Divider()
+                Button("专注当前窗口") {
+                    if let id = model.focusedWindowIdentity { model.setWorkspaceMode(.focus(window: id)) }
+                }
+                Button("No peek 防窥") { model.setWorkspaceMode(.noPeek) }
+                Button("Clean Space 清屏") { model.setWorkspaceMode(.cleanSpace) }
+                if model.workspaceMode != .none {
+                    Button("退出当前模式（Esc）") { model.setWorkspaceMode(.none) }
+                }
+                Divider()
                 Button("重播首次导览") {
                     model.replayOnboarding()
                     openWindow(id: "welcome")
@@ -210,6 +219,12 @@ struct MenuBarPanel: View {
         if !model.isAuthorized { return "未授权" }
         if !model.hasCompletedOnboarding { return "尚未开始" }
         if model.isPaused { return "已暂停" }
+        switch model.workspaceMode {
+        case .focus: return "专注中"
+        case .noPeek: return "防窥中"
+        case .cleanSpace: return "已清屏"
+        case .none: break
+        }
         if model.lastError != nil { return "有提示" }
         return "正在平铺"
     }
@@ -842,7 +857,8 @@ struct SettingsView: View {
             ShortcutDefinition(name: "切换布局", keys: "\(modifier)L", implemented: false),
             ShortcutDefinition(name: "主窗口比例", keys: "\(modifier)R", implemented: false),
             ShortcutDefinition(name: "Tab View", keys: "\(modifier)Tab", implemented: false),
-            ShortcutDefinition(name: "焦点模式", keys: "\(modifier)F", implemented: false),
+            ShortcutDefinition(name: "专注模式", keys: "菜单入口 + Esc", implemented: true),
+            ShortcutDefinition(name: "防窥 / 清屏", keys: "菜单入口 + Esc", implemented: true),
             ShortcutDefinition(name: "打开 Setup", keys: "\(modifier)1…9", implemented: false)
         ]
         guard !shortcutSearch.isEmpty else { return rows }

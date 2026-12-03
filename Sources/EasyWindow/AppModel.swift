@@ -28,6 +28,8 @@ final class AppModel: ObservableObject {
         onDrag: { [weak self] phase, point in self?.handleToolbarDrag(phase, at: point) }
     )
     private lazy var swapHighlight = SwapHighlightController()
+    private lazy var modeOverlay = WorkspaceModeOverlayController()
+    private var modeSnapshot: WorkspaceModeSnapshot?
     private var escapeGlobalMonitor: Any?
     private var escapeLocalMonitor: Any?
 
@@ -43,9 +45,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var shortcutPreferences: ShortcutPreferences
     @Published private(set) var hasShortcutConflict = false
     @Published private(set) var onboardingReplayRequested = false
+    @Published private(set) var workspaceMode: WorkspaceMode = .none
     @Published var selectedDisplayID: String?
 
     var focusedBundleIdentifier: String? { windows.first(where: \.isFocused)?.bundleIdentifier }
+
+    var focusedWindowIdentity: WindowIdentity? { windows.first(where: \.isFocused)?.identity }
 
     var allDisplayProfiles: [String: DisplayProfile] {
         _ = settingsRevision
@@ -65,6 +70,7 @@ final class AppModel: ObservableObject {
         isAuthorized = accessibility.isAuthorized
         accessibility.onChange = { [weak self] in self?.scheduleRefresh() }
         accessibility.onGeometryChange = { [weak self] in self?.scheduleToolbarGeometryRefresh() }
+        modeOverlay.onRequestExit = { [weak self] in self?.exitWorkspaceMode() }
         shortcuts.onAction = { [weak self] action in self?.handle(action) }
         shortcuts.onRegistrationFailure = { [weak self] _ in
             self?.hasShortcutConflict = true
@@ -114,6 +120,7 @@ final class AppModel: ObservableObject {
         store.setPaused(isPaused)
         settingsRevision += 1
         if isPaused {
+            exitWorkspaceMode()
             activeWindowDrag = nil
             activeResizeDisplayID = nil
             previewMainRatios.removeAll()
@@ -345,8 +352,74 @@ final class AppModel: ObservableObject {
     }
 
     private func cancelPointerOperationIfActive() {
+        if workspaceMode != .none {
+            exitWorkspaceMode()
+            return
+        }
         guard activeWindowDrag != nil || activeResizeDisplayID != nil else { return }
         cancelPointerOperation()
+    }
+
+    func setWorkspaceMode(_ requested: WorkspaceMode) {
+        guard isAuthorized, hasCompletedOnboarding, !isPaused else { return }
+        if requested == .none {
+            exitWorkspaceMode()
+            return
+        }
+        let next = WorkspaceModePlanner.toggled(requested, from: workspaceMode)
+        if next == .none {
+            exitWorkspaceMode()
+            return
+        }
+        if workspaceMode != .none { exitWorkspaceMode() }
+
+        let displays = DisplayDescriptor.current()
+        switch next {
+        case .focus(let windowID):
+            guard let focused = windows.first(where: { $0.identity == windowID }) else { return }
+            modeSnapshot = WorkspaceModePlanner.capture(
+                windows: windows.map { ($0.identity, $0.frame, $0.displayID) },
+                order: orderedWindowIDs
+            )
+            let target = WorkspaceModePlanner.focusFrame(
+                windowFrame: focused.frame,
+                in: displays.first(where: { $0.id == focused.displayID })?.workArea ?? focused.frame
+            )
+            if !approximatelyEqual(focused.frame, target) {
+                _ = accessibility.move(focused, to: target)
+            }
+            _ = accessibility.raise(focused)
+            modeOverlay.showFocus(excluding: target, in: displays)
+        case .noPeek:
+            modeOverlay.showNoPeek(in: displays)
+        case .cleanSpace:
+            modeOverlay.showCleanSpace(in: displays)
+        case .none:
+            return
+        }
+        workspaceMode = next
+        windowToolbar.hide()
+        swapHighlight.hide()
+    }
+
+    func exitWorkspaceMode() {
+        guard workspaceMode != .none else { return }
+        modeOverlay.hide()
+        if let snapshot = modeSnapshot {
+            let byIdentity = Dictionary(uniqueKeysWithValues: windows.map { ($0.identity, $0) })
+            let present = Set(byIdentity.keys)
+            for (identity, frame) in WorkspaceModePlanner.restoredFrames(snapshot, present: present) {
+                guard let window = byIdentity[identity], !approximatelyEqual(window.frame, frame) else { continue }
+                _ = accessibility.move(window, to: frame)
+            }
+            for (displayID, order) in snapshot.order {
+                orderedWindowIDs[displayID] = order.filter { present.contains($0) }
+            }
+            modeSnapshot = nil
+        }
+        workspaceMode = .none
+        scheduleRefresh(delay: .milliseconds(24))
+        scheduleToolbarGeometryRefresh()
     }
 
     private func beginPointerOperation(at point: CGPoint) {
@@ -706,6 +779,11 @@ final class AppModel: ObservableObject {
             floatingWindowIDs.removeAll()
             windowToolbar.hide()
             swapHighlight.hide()
+            if workspaceMode != .none {
+                modeOverlay.hide()
+                modeSnapshot = nil
+                workspaceMode = .none
+            }
             return
         }
         let current = accessibility.scan()
@@ -715,8 +793,13 @@ final class AppModel: ObservableObject {
             selectedDisplayID = displayIDs.first
         }
         reconcileWindowOrder(with: current)
-        if hasCompletedOnboarding && !isPaused && activeWindowDrag?.isMoving != true { applyLayouts() }
+        if hasCompletedOnboarding && !isPaused && activeWindowDrag?.isMoving != true
+            && !WorkspaceModePlanner.isLayoutLocked(workspaceMode) { applyLayouts() }
         if activeWindowDrag == nil { swapHighlight.hide() }
+        if case .focus(let windowID) = workspaceMode,
+           !windows.contains(where: { $0.identity == windowID }) {
+            exitWorkspaceMode()
+        }
         updateWindowToolbar()
     }
 
