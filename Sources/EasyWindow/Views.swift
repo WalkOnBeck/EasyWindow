@@ -110,9 +110,9 @@ struct MenuBarPanel: View {
                 Button("偏好设置…") { openSettings() }
                     .keyboardShortcut(",")
                 Spacer()
-                Label("许可未接入", systemImage: "shield")
+                Label(licenseMenuLabel, systemImage: "shield")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(licenseMenuColor)
             }
             Button("退出 EasyWindow") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
@@ -266,6 +266,23 @@ struct MenuBarPanel: View {
     private var primaryActionLabel: String {
         guard model.hasCompletedOnboarding else { return "整理工作区" }
         return model.isPaused ? "恢复平铺" : "暂停平铺"
+    }
+
+    private var licenseMenuLabel: String {
+        switch model.entitlementStatus {
+        case .active: "许可已激活"
+        case .trial(let days): "试用 \(days) 天"
+        case .needsActivation: "待激活"
+        case .unavailable: "许可不可用"
+        }
+    }
+
+    private var licenseMenuColor: Color {
+        switch model.entitlementStatus {
+        case .active, .trial: .green
+        case .needsActivation: .orange
+        case .unavailable: .red
+        }
     }
 }
 
@@ -946,6 +963,14 @@ struct SettingsView: View {
         return current
     }
 
+    private var licenseStateColor: Color {
+        switch model.entitlementStatus {
+        case .active, .trial: .green
+        case .needsActivation: .orange
+        case .unavailable: .red
+        }
+    }
+
     private var licensePanel: some View {
         Group {
             sectionHeader("许可与关于", "离线期间核心窗口管理继续工作。")
@@ -959,20 +984,26 @@ struct SettingsView: View {
                     Text("macOS 15+ · Apple silicon · 开发构建")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("许可服务未接入（P2）")
+                    Text("当前状态：\(LicensePlanner.label(for: model.entitlementStatus))")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(licenseStateColor)
                 }
                 Spacer()
             }
             GroupBox {
                 VStack(alignment: .leading, spacing: 8) {
-                    LabeledContent("激活许可", value: "未接入")
-                    LabeledContent("检查更新", value: "未接入")
+                    LabeledContent("当前许可", value: LicensePlanner.label(for: model.entitlementStatus))
+                    LabeledContent("激活服务", value: "未接入 · 无在线核验")
+                    LabeledContent("检查更新", value: "未接入更新服务")
+                    if case .needsActivation = model.entitlementStatus {
+                        Text("试用期已结束。激活服务尚未接入，核心窗口管理仍可继续使用。")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            infoCallout("更新须经验签并由用户确认后安装；网络失败时显示可重试状态，不暗示成功。密钥将存放 Keychain。", symbol: "hand.raised")
+            infoCallout("本地演示状态，不代表已购买或已验证的许可。正式激活需要在线核验并将密钥引用存入 Keychain；更新须经验签且由用户确认后安装，网络失败时显示可重试状态，不暗示成功。", symbol: "hand.raised")
         }
     }
 

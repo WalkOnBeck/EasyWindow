@@ -39,15 +39,15 @@ The script creates an ad hoc signed development bundle. Direct distribution stil
 - A design-aligned menu bar panel: real status, layout tiles, per-display window count and main ratio, focused-window tiling toggle, pause/resume, settings and onboarding replay.
 - A seven-section settings window (General, Layout, Displays, App Rules, Keyboard, Appearance, License/About), with unimplemented P1/P2 controls visibly marked instead of presented as active.
 - A five-step onboarding flow covering introduction, Accessibility authorization, shortcut conflicts, default layout, and a replayable finish/skip path.
-- Protocol boundaries for future license and updater integrations.
+- A local, offline-safe license boundary: trial/active/needs-activation state machine, an injected key-reference store ready for Keychain, and honest UI that never claims online verification or a signed update service.
 
 The first version deliberately avoids window-content capture. Window titles are read into runtime memory only; persisted settings contain app bundle identifiers and display profiles.
 
-Automation coverage includes 86 XCTest cases for layout determinism, bounds, gaps, portrait ratios, minimum-size fallbacks, settings persistence and version fallback, no-title-on-disk behavior, model defaults, hotkey dispatch mapping, toolbar geometry, toolbar window ordering, deterministic swap-target selection, stack assignment/cycling, reversible mode transitions/restoration, Tab View navigation/selection, setup normalization/persistence, and appearance planning. Run them with `swift test`.
+Automation coverage includes 91 XCTest cases for layout determinism, bounds, gaps, portrait ratios, minimum-size fallbacks, settings persistence and version fallback, no-title-on-disk behavior, model defaults, hotkey dispatch mapping, toolbar geometry, toolbar window ordering, deterministic swap-target selection, stack assignment/cycling, reversible mode transitions/restoration, Tab View navigation/selection, setup normalization/persistence, appearance planning, and license state transitions. Run them with `swift test`.
 
 ## Known next implementation slices
 
-License activation and signed updates remain unimplemented; the UI reports them honestly as unavailable instead of implying success. Stage Manager and Spaces behavior must be validated on supported macOS versions before promising automation beyond the public APIs. Release packaging also needs production signing, hardened runtime configuration, and notarization.
+Online license activation and signed updates remain unimplemented; the UI reports local entitlement state and marks both services as unavailable rather than implying success. Stage Manager and Spaces behavior must be validated on supported macOS versions before promising automation beyond the public APIs. Release packaging also needs production signing, hardened runtime configuration, and notarization.
 
 ## 简体中文
 
@@ -96,12 +96,12 @@ swift test
 - 按 UI 设计稿重构的菜单栏面板：真实状态、布局磁贴、每屏窗口数与主窗比例、当前窗口平铺开关、暂停/恢复、设置与导览重播。
 - 七分组设置窗口（通用、布局、显示器、应用规则、键盘、外观、许可与关于）；未实现的 P1/P2 控件明确标为规划中，不伪装为可用。
 - 五步首次导览：产品介绍、辅助功能授权、快捷键冲突、默认布局、完成/跳过与重播闭环。
-- 为后续许可和更新器集成预留的协议边界。
+- 本地离线的许可状态边界：试用/激活/待激活状态机、可注入的密钥引用存储（可替换为 Keychain），界面如实呈现本地状态，不宣称在线核验或签名更新服务。
 
 首版刻意不采集窗口内容。窗口标题只在运行时内存中读取；持久化设置仅保存应用 bundle identifier 和显示器配置。
 
-自动化测试现有 86 个 XCTest 用例，覆盖布局确定性、边界与间距、竖屏主窗比例、最小尺寸回退、设置持久化与版本回退、标题不落盘、模型默认值、快捷键映射、工具条位置与窗口排序、交换目标判定、堆叠分组与切换、可逆模式切换与恢复、Tab View 导航与选择、Setups 规范化与持久化，以及外观规划与持久化；使用 `swift test` 运行。
+自动化测试现有 91 个 XCTest 用例，覆盖布局确定性、边界与间距、竖屏主窗比例、最小尺寸回退、设置持久化与版本回退、标题不落盘、模型默认值、快捷键映射、工具条位置与窗口排序、交换目标判定、堆叠分组与切换、可逆模式切换与恢复、Tab View 导航与选择、Setups 规范化与持久化、外观规划与持久化，以及许可状态切换；使用 `swift test` 运行。
 
 ### 后续计划
 
-许可激活与签名更新尚未实现，界面会如实显示为不可用，不伪装成功。在承诺支持更广泛的自动化之前，必须先在受支持的 macOS 版本上验证 Stage Manager 和 Spaces 行为。正式发行还需要生产签名、强化运行时配置和公证。
+在线许可激活与签名更新尚未实现；界面展示本地许可状态，并将两项服务明确标为不可用，不伪装成功。在承诺支持更广泛的自动化之前，必须先在受支持的 macOS 版本上验证 Stage Manager 和 Spaces 行为。正式发行还需要生产签名、强化运行时配置和公证。

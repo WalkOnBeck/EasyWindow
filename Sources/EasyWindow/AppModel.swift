@@ -51,7 +51,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var setups: [SetupDefinition] = []
     @Published private(set) var activeSetupID: UUID?
     @Published private(set) var appearance: AppearancePreferences
+    @Published private(set) var entitlementStatus: EntitlementStatus = .needsActivation
     @Published var selectedDisplayID: String?
+    private let licenseKeyStore = InMemoryLicenseKeyStore()
     private var applicationsHiddenBySetup: [String] = []
 
     var focusedBundleIdentifier: String? { windows.first(where: \.isFocused)?.bundleIdentifier }
@@ -70,6 +72,30 @@ final class AppModel: ObservableObject {
         shortcutPreferences = store.settings.shortcuts
         setups = store.settings.setups
         appearance = store.settings.appearance
+        refreshEntitlementStatus()
+    }
+
+    func refreshEntitlementStatus() {
+        let remaining = LicensePlanner.trialDaysRemaining(
+            now: Date(),
+            installedAt: licenseKeyStore.installationDate
+        )
+        entitlementStatus = LicensePlanner.status(
+            hasActivation: licenseKeyStore.storedKeyReference != nil,
+            trialDaysRemaining: remaining
+        )
+    }
+
+    /// Local-only key reference storage. A production activation service must
+    /// perform real verification before calling this; no verification happens here.
+    func storeLocalLicenseReference(_ reference: String) {
+        licenseKeyStore.saveKeyReference(reference)
+        refreshEntitlementStatus()
+    }
+
+    func clearLocalLicenseReference() {
+        licenseKeyStore.clearKeyReference()
+        refreshEntitlementStatus()
     }
 
     func start() {
